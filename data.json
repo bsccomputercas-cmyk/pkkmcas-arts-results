@@ -1,5 +1,0 @@
-{
-  "description": "Starter data structure for PKKMCAS Arts Festival Results. The live app saves edits in this browser's localStorage.",
-  "storageKey": "pkkcasArtsResults_v1",
-  "items": []
-}

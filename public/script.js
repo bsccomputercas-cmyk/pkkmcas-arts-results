@@ -166,7 +166,7 @@ function renderItems() {
     btn.addEventListener("click", async () => {
       const id = btn.dataset.deleteId;
 
-      authorized(() => {
+      authorized(async () => {
         const item = data.find(x => x.id === id);
         if (!item) return;
 

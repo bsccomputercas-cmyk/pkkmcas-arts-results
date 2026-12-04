@@ -658,7 +658,7 @@ input::placeholder {
 
 /* Requested refinements: compact centered team scoreboard and dark arts-item names. */
 #scoreboard {
-  width: min(600px, 100%);
+  width: min(480px, 100%);
   margin: 0 auto 16px;
   padding: 12px;
 }

@@ -655,3 +655,31 @@ select,
 input::placeholder {
   color: #667085;
 }
+
+
+/* Requested refinements: compact centered team scoreboard and dark arts-item names. */
+#scoreboard {
+  width: min(760px, 100%);
+  margin: 0 auto 20px;
+  padding: 16px;
+}
+#scoreboard h2 {
+  margin-bottom: 12px;
+}
+#scoreboard .podiums {
+  gap: 10px;
+}
+#scoreboard .place {
+  min-height: 112px;
+  padding: 14px 10px;
+}
+#scoreboard .medal {
+  font-size: 24px;
+}
+#scoreboard .winner {
+  font-size: 15px;
+}
+.item-open,
+.item-open h3 {
+  color: #111111;
+}

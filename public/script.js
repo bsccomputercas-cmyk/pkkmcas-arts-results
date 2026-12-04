@@ -4,6 +4,7 @@ let authToken = sessionStorage.getItem("pkkmcasAdminToken") || "";
 let selectedId = null;
 let pendingAction = null;
 let editingItemId = null;
+let imageUploadTargetId = null;
 let unlocked = false;
 
 const $ = id => document.getElementById(id);
@@ -11,7 +12,7 @@ const $ = id => document.getElementById(id);
 async function persist() {
   if (!authToken) {
     alert("Please unlock admin access again.");
-    return;
+    return false;
   }
 
   try {
@@ -35,9 +36,11 @@ async function persist() {
     if (!response.ok) throw new Error("Save failed");
 
     renderScoreboard();
+    return true;
 
   } catch (error) {
     alert("Could not save to the shared database. Check your internet connection and try again.");
+    return false;
   }
 }
 
@@ -138,11 +141,15 @@ function renderItems() {
 
   grid.innerHTML = filteredItems.map(item => `
     <div class="item-card">
+      ${item.imageUrl ? `<img class="item-thumbnail" src="${esc(item.imageUrl)}" alt="${esc(item.name)}">` : ""}
       <button class="item-open" data-open-id="${esc(item.id)}">
         <span class="tag">Arts item</span>
         <h3>${esc(item.name)}</h3>
       </button>
 
+      <button class="upload-item-image" data-image-id="${esc(item.id)}">
+        🖼 Upload / change image
+      </button>
       <button class="delete-item" data-delete-id="${esc(item.id)}">
         🗑 Delete item
       </button>
@@ -156,7 +163,7 @@ function renderItems() {
   });
 
   grid.querySelectorAll("[data-delete-id]").forEach(btn => {
-    btn.addEventListener("click", () => {
+    btn.addEventListener("click", async () => {
       const id = btn.dataset.deleteId;
 
       authorized(() => {
@@ -169,7 +176,10 @@ function renderItems() {
 
         data = data.filter(x => x.id !== id);
 
-        persist();
+        const saved = await persist();
+        if (saved && item.imageKey) {
+          deleteStoredImage(id, item.imageKey);
+        }
 
         if (selectedId === id) {
           selectedId = null;
@@ -177,6 +187,17 @@ function renderItems() {
         } else {
           renderItems();
         }
+      });
+    });
+  });
+
+  grid.querySelectorAll("[data-image-id]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const id = btn.dataset.imageId;
+      authorized(() => {
+        imageUploadTargetId = id;
+        $("itemImage").value = "";
+        $("itemImage").click();
       });
     });
   });
@@ -193,6 +214,19 @@ function openItem(id, showPopup = true) {
   $("results").style.display = "block";
   $("selectedTitle").textContent = item.name;
   $("resultForm").style.display = "none";
+
+  const artImage = item.imageUrl || "";
+  const selectedArtImage = $("selectedArtImage");
+  const popupArtImage = $("congratsArtImage");
+  [selectedArtImage, popupArtImage].forEach(image => {
+    if (artImage) {
+      image.src = artImage;
+      image.style.display = "block";
+    } else {
+      image.removeAttribute("src");
+      image.style.display = "none";
+    }
+  });
 
   const teamNames = {
     "1": "Group1-Jwala",
@@ -253,6 +287,136 @@ function closeCongrats() {
 
 $("congratsContinue").onclick = closeCongrats;
 $("congratsClose").onclick = closeCongrats;
+
+/* Image compression and shared Cloudflare R2 upload */
+async function compressArtsImage(file) {
+  if (!file || !["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+    throw new Error("Please choose a JPG, PNG or WebP image.");
+  }
+
+  let source, width, height, cleanup = () => {};
+  if ("createImageBitmap" in window) {
+    const bitmap = await createImageBitmap(file);
+    source = bitmap;
+    width = bitmap.width;
+    height = bitmap.height;
+    cleanup = () => bitmap.close();
+  } else {
+    const objectUrl = URL.createObjectURL(file);
+    const image = await new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = () => reject(new Error("The selected image could not be opened."));
+      img.src = objectUrl;
+    });
+    source = image;
+    width = image.naturalWidth;
+    height = image.naturalHeight;
+    cleanup = () => URL.revokeObjectURL(objectUrl);
+  }
+
+  try {
+    const canvas = document.createElement("canvas");
+    const context = canvas.getContext("2d");
+    if (!context) throw new Error("Image compression is not supported in this browser.");
+
+    let maxSide = 1800;
+    const qualities = [0.84, 0.76, 0.68, 0.60, 0.52, 0.44];
+
+    for (let sizeStep = 0; sizeStep < 9; sizeStep++) {
+      const scale = Math.min(1, maxSide / Math.max(width, height));
+      canvas.width = Math.max(1, Math.round(width * scale));
+      canvas.height = Math.max(1, Math.round(height * scale));
+      context.clearRect(0, 0, canvas.width, canvas.height);
+      context.drawImage(source, 0, 0, canvas.width, canvas.height);
+
+      for (const quality of qualities) {
+        const blob = await new Promise(resolve =>
+          canvas.toBlob(resolve, "image/webp", quality)
+        );
+        if (blob && blob.size <= 2 * 1024 * 1024) {
+          return blob;
+        }
+      }
+
+      maxSide = Math.floor(maxSide * 0.82);
+    }
+
+    throw new Error("This image could not be compressed below 2 MB. Please choose another image.");
+  } finally {
+    cleanup();
+  }
+}
+
+async function deleteStoredImage(itemId, key) {
+  if (!authToken || !key) return;
+  try {
+    await fetch("/api/images/" + encodeURIComponent(itemId), {
+      method: "DELETE",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + authToken
+      },
+      body: JSON.stringify({ key })
+    });
+  } catch (error) {
+    console.warn("Could not remove the previous arts image:", error);
+  }
+}
+
+async function saveItemImage(item, file) {
+  try {
+    const compressed = await compressArtsImage(file);
+    if (compressed.size > 2 * 1024 * 1024) {
+      throw new Error("The compressed image is larger than 2 MB.");
+    }
+
+    const response = await fetch("/api/images/" + encodeURIComponent(item.id), {
+      method: "POST",
+      headers: {
+        "Content-Type": compressed.type || "image/webp",
+        "Authorization": "Bearer " + authToken
+      },
+      body: compressed
+    });
+
+    const result = await response.json();
+    if (!response.ok || !result.key || !result.url) {
+      throw new Error(result.error || "Image upload failed.");
+    }
+
+    const oldKey = item.imageKey;
+    item.imageKey = result.key;
+    item.imageUrl = result.url;
+
+    const saved = await persist();
+    if (!saved) {
+      item.imageKey = oldKey || "";
+      if (!oldKey) delete item.imageKey;
+      deleteStoredImage(item.id, result.key);
+      return;
+    }
+
+    if (oldKey && oldKey !== result.key) {
+      deleteStoredImage(item.id, oldKey);
+    }
+
+    renderItems();
+    if (selectedId === item.id) openItem(item.id, false);
+  } catch (error) {
+    alert(error.message || "Could not upload the image. Please try again.");
+  }
+}
+
+$("itemImage").addEventListener("change", async () => {
+  const file = $("itemImage").files && $("itemImage").files[0];
+  const targetId = imageUploadTargetId;
+  imageUploadTargetId = null;
+  if (!file || !targetId) return;
+
+  const item = data.find(x => x.id === targetId);
+  if (item) await saveItemImage(item, file);
+});
 
 /* Welcome popup followed by the app-install popup */
 let deferredInstallPrompt = null;
@@ -370,6 +534,7 @@ $("itemSearch").addEventListener("input", renderItems);
 $("topEdit").onclick = () => authorized(() => {
   $("managePanel").style.display = "block";
   $("itemName").value = "";
+  $("itemImage").value = "";
   editingItemId = null;
 
   $("formTitle").textContent = "Add an Arts Item";
@@ -381,19 +546,21 @@ $("topEdit").onclick = () => authorized(() => {
 });
 
 /* Add arts item */
-$("saveItem").onclick = () => {
+$("saveItem").onclick = async () => {
   const name = $("itemName").value.trim();
+  const imageFile = $("itemImage").files && $("itemImage").files[0];
 
   if (!name) {
     alert("Please enter an arts item name.");
     return;
   }
 
+  let item;
   if (editingItemId) {
-    const item = data.find(x => x.id === editingItemId);
+    item = data.find(x => x.id === editingItemId);
     if (item) item.name = name;
   } else {
-    data.push({
+    item = {
       id: crypto.randomUUID
         ? crypto.randomUUID()
         : String(Date.now()),
@@ -401,13 +568,22 @@ $("saveItem").onclick = () => {
       first: "",
       second: "",
       third: ""
-    });
+    };
+    data.push(item);
   }
 
-  persist();
+  if (!item) return;
+
+  const saved = await persist();
+  if (!saved) return;
 
   $("managePanel").style.display = "none";
+  $("itemImage").value = "";
   renderItems();
+
+  if (imageFile) {
+    await saveItemImage(item, imageFile);
+  }
 };
 
 /* Cancel item management */

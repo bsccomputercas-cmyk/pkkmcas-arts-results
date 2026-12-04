@@ -14,5 +14,11 @@
       "database_name": "pkkmcas-arts-results",
       "database_id": "f60b8268-fa83-4bb9-8bed-5e502eed6208"
     }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "IMAGES",
+      "bucket_name": "pkkmcas-arts-results-images"
+    }
   ]
 }

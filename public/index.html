@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -5,6 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#101827">
 <title>PKKMCAS College | Arts Results</title>
+
 <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
@@ -39,6 +41,15 @@
   </section>
 
   <section id="home">
+    <div class="search-box">
+      <input
+        type="search"
+        id="itemSearch"
+        placeholder="🔍 Search arts items by name..."
+        autocomplete="off"
+      >
+    </div>
+
     <div class="grid" id="itemsGrid"></div>
   </section>
 
@@ -109,24 +120,6 @@
   <p class="note">Official Arts Festival Results • PKKMCAS College</p>
 </main>
 
-<!-- Welcome popup -->
-<div class="welcome-overlay" id="welcomeOverlay" role="dialog" aria-modal="true">
-  <div class="welcome-box">
-    <div class="welcome-icon">🎉</div>
-    <p class="welcome-kicker">A WARM WELCOME TO</p>
-    <h2>PKKMCAS COLLEGE</h2>
-    <p class="welcome-message">Arts Festival Results</p>
-    <p class="welcome-submessage">
-      Celebrate the talent, creativity and achievements of our students!
-    </p>
-    <p class="welcome-creator">Created by Jubithlal</p>
-    <button class="primary" id="welcomeContinue" type="button">
-      Explore Results
-    </button>
-  </div>
-</div>
-
-<!-- Congratulations popup -->
 <div class="congrats-overlay" id="congratsOverlay" aria-modal="true" role="dialog" aria-labelledby="congratsHeading">
   <div class="congrats-box">
     <button class="congrats-close" id="congratsClose" type="button" aria-label="Close">×</button>
@@ -140,7 +133,6 @@
   </div>
 </div>
 
-<!-- Admin password popup -->
 <div class="modalback" id="passwordModal">
   <div class="modal">
     <h2>Admin access</h2>

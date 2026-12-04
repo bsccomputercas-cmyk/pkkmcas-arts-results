@@ -338,8 +338,19 @@ $("installAppButton").onclick = async () => {
     return;
   }
 
-  $("installHelp").textContent =
-    "If your browser supports installation, open its menu (⋮) and choose “Install app” or “Add to Home screen”.";
+  const isAppleMobile = /iphone|ipad|ipod/i.test(navigator.userAgent) ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+
+  if (isAppleMobile) {
+    $("installHelp").textContent =
+      "On iPhone or iPad: open this website in Safari, tap the Share button, scroll down, and choose “Add to Home Screen”. Then tap Add. The app will open from your Home Screen.";
+  } else if (/android/i.test(navigator.userAgent)) {
+    $("installHelp").textContent =
+      "On Android: use Chrome, then choose “Install app” or “Add to Home screen” from the browser menu (⋮).";
+  } else {
+    $("installHelp").textContent =
+      "Open your browser menu and choose “Install app” or “Add to Home screen” if available.";
+  }
 };
 
 /* Show welcome popup on every fresh page load */

@@ -254,15 +254,69 @@ function closeCongrats() {
 $("congratsContinue").onclick = closeCongrats;
 $("congratsClose").onclick = closeCongrats;
 
-/* Welcome popup */
+/* Welcome popup followed by the app-install popup */
+let deferredInstallPrompt = null;
+
+function appIsInstalled() {
+  return window.matchMedia("(display-mode: standalone)").matches ||
+    window.navigator.standalone === true;
+}
+
+window.addEventListener("beforeinstallprompt", event => {
+  event.preventDefault();
+  deferredInstallPrompt = event;
+});
+
+window.addEventListener("appinstalled", () => {
+  deferredInstallPrompt = null;
+  $("installOverlay").style.display = "none";
+});
+
 function closeWelcome() {
   $("welcomeOverlay").style.display = "none";
+  if (!appIsInstalled()) {
+    $("installOverlay").style.display = "flex";
+  }
 }
 
 $("welcomeContinue").onclick = closeWelcome;
 
+$("cancelInstallButton").onclick = () => {
+  $("installOverlay").style.display = "none";
+};
+
+$("installAppButton").onclick = async () => {
+  if (appIsInstalled()) {
+    $("installHelp").textContent = "The app is already installed on this device.";
+    return;
+  }
+
+  if (deferredInstallPrompt) {
+    deferredInstallPrompt.prompt();
+    const choice = await deferredInstallPrompt.userChoice;
+    deferredInstallPrompt = null;
+    $("installOverlay").style.display = "none";
+    if (choice && choice.outcome === "dismissed") {
+      $("installHelp").textContent = "Installation was cancelled. You can install later from your browser menu.";
+    }
+    return;
+  }
+
+  $("installHelp").textContent =
+    "If your browser supports installation, open its menu (⋮) and choose “Install app” or “Add to Home screen”.";
+};
+
 /* Show welcome popup on every fresh page load */
 $("welcomeOverlay").style.display = "flex";
+
+/* Register the service worker so the website is installable as a PWA */
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/service-worker.js").catch(error => {
+      console.warn("App service worker registration failed:", error);
+    });
+  });
+}
 
 /* Return to arts items */
 function showHome() {

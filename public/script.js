@@ -1,5 +1,6 @@
 
 let data = [];
+let dataRevision = null;
 let authToken = sessionStorage.getItem("pkkmcasAdminToken") || "";
 let selectedId = null;
 let pendingAction = null;
@@ -21,7 +22,7 @@ async function persist() {
         "Content-Type": "application/json",
         "Authorization": "Bearer " + authToken
       },
-      body: JSON.stringify({ items: data })
+      body: JSON.stringify({ items: data, revision: dataRevision })
     });
 
     if (response.status === 401) {
@@ -32,8 +33,15 @@ async function persist() {
       return;
     }
 
+    if (response.status === 409) {
+      alert("Another administrator saved changes first. Your save was not applied. The latest results will now be loaded; please review and try again.");
+      return false;
+    }
     if (!response.ok) throw new Error("Save failed");
 
+    const saved = await response.json();
+    if (!Number.isSafeInteger(saved.revision)) throw new Error("The server did not confirm the saved revision.");
+    dataRevision = saved.revision;
     renderScoreboard();
     return true;
 
@@ -189,14 +197,18 @@ function renderItems() {
 
         data = data.filter(x => x.id !== id);
 
-        persist();
-
-        if (selectedId === id) {
-          selectedId = null;
-          showHome();
-        } else {
-          renderItems();
-        }
+        persist().then(saved => {
+          if (!saved) {
+            refreshSharedData();
+            return;
+          }
+          if (selectedId === id) {
+            selectedId = null;
+            showHome();
+          } else {
+            renderItems();
+          }
+        });
       });
     });
   });
@@ -578,6 +590,7 @@ async function refreshSharedData() {
     data = Array.isArray(result.items)
       ? result.items
       : [];
+    dataRevision = Number.isSafeInteger(result.revision) ? result.revision : null;
 
     renderItems();
     renderScoreboard();

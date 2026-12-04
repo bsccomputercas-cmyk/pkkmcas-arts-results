@@ -438,7 +438,7 @@ $("saveItem").onclick = async () => {
 
   const saved = await persist();
   if (!saved) {
-    await refreshSharedData();
+    await refreshSharedData(true);
     return;
   }
 
@@ -500,7 +500,7 @@ $("saveResults").onclick = async () => {
 
   const saved = await persist();
   if (!saved) {
-    await refreshSharedData();
+    await refreshSharedData(true);
     openItem(selectedId, false);
     return;
   }
@@ -575,7 +575,8 @@ $("closeModal").onclick = () => {
 };
 
 /* Load shared data from Cloudflare */
-async function refreshSharedData() {
+async function refreshSharedData(force = false) {
+  if (!force && ($("resultForm").style.display === "block" || $("managePanel").style.display === "block")) return;
   try {
     const response = await fetch("/api/data", {
       cache: "no-store"

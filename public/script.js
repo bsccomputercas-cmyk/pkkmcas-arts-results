@@ -258,6 +258,19 @@ $("congratsClose").onclick = closeCongrats;
 let deferredInstallPrompt = null;
 
 function appIsInstalled() {
+  // The native Android APK exposes this bridge so its WebView is recognised
+  // as an already-installed app and never shows the PWA install prompt.
+  try {
+    if (window.PKKMCASApp &&
+        typeof window.PKKMCASApp.isInstalled === "function" &&
+        window.PKKMCASApp.isInstalled()) {
+      return true;
+    }
+  } catch (error) {
+    console.warn("Could not detect the Android app wrapper:", error);
+  }
+
+  // Detect an installed PWA opened in its standalone app window.
   return window.matchMedia("(display-mode: standalone)").matches ||
     window.navigator.standalone === true;
 }

@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -8,28 +9,16 @@
 <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
-
-<div id="welcomeScreen" class="welcome-screen">
-  <div class="welcome-content">
-    <div class="welcome-trophy">🏆</div>
-    <h1>PKKMCAS COLLEGE</h1>
-    <p>Arts Festival Results</p>
-    <span>Created by Jubithlal</span>
-  </div>
-</div>
-
 <header>
   <div class="eyebrow">College Arts Festival</div>
   <h1>PKKMCAS COLLEGE</h1>
   <p class="subtitle">Arts Festival Results</p>
 </header>
-
 <main class="wrap">
   <section class="panel" id="scoreboard" style="display:block">
     <h2>🏆 Team Scoreboard</h2>
     <div class="podiums" id="teamScores"></div>
   </section>
-
   <div class="toolbar">
     <button class="secondary" id="topEdit">🔒 Edit / Manage</button>
   </div>
@@ -37,10 +26,7 @@
   <section class="panel" id="managePanel">
     <h2 id="formTitle">Add an Arts Item</h2>
     <div class="formgrid">
-      <div style="grid-column:1/-1">
-        <label for="itemName">Arts item name</label>
-        <input id="itemName" placeholder="Enter item name (e.g. Mohiniyattam)">
-      </div>
+      <div style="grid-column:1/-1"><label for="itemName">Arts item name</label><input id="itemName" placeholder="Enter item name (e.g. Mohiniyattam)"></div>
     </div>
     <div class="actions">
       <button class="primary" id="saveItem">Add item</button>
@@ -60,11 +46,9 @@
         <button class="secondary" id="backHome">← All items</button>
       </div>
     </div>
-
     <div class="panel" id="resultForm">
       <h2>Edit winners</h2>
       <div class="formgrid">
-
         <div class="winner-edit">
           <label for="first">🥇 First place — winner</label>
           <input id="first" placeholder="Winner name">
@@ -78,7 +62,6 @@
           <label for="firstScore">Points</label>
           <input id="firstScore" type="number" min="0" step="1" value="5">
         </div>
-
         <div class="winner-edit">
           <label for="second">🥈 Second place — winner</label>
           <input id="second" placeholder="Winner name">
@@ -92,7 +75,6 @@
           <label for="secondScore">Points</label>
           <input id="secondScore" type="number" min="0" step="1" value="3">
         </div>
-
         <div class="winner-edit">
           <label for="third">🥉 Third place — winner</label>
           <input id="third" placeholder="Winner name">
@@ -106,20 +88,32 @@
           <label for="thirdScore">Points</label>
           <input id="thirdScore" type="number" min="0" step="1" value="1">
         </div>
-
       </div>
       <div class="actions">
         <button class="primary" id="saveResults">Save results</button>
         <button class="secondary" id="cancelResults">Cancel</button>
       </div>
     </div>
-
     <div class="podiums" id="podiums"></div>
   </section>
-
   <p class="note">Official Arts Festival Results • PKKMCAS College</p>
 </main>
 
+<!-- First-place congratulations popup -->
+<div class="congrats-overlay" id="congratsOverlay" aria-modal="true" role="dialog" aria-labelledby="congratsHeading">
+  <div class="congrats-box">
+    <button class="congrats-close" id="congratsClose" type="button" aria-label="Close">×</button>
+    <div class="congrats-trophy">🏆</div>
+    <h2 id="congratsHeading">Congratulations!</h2>
+    <p>FIRST PLACE WINNER</p>
+    <h3 id="congratsWinner"></h3>
+    <p id="congratsTeam"></p>
+    <p id="congratsPoints"></p>
+    <button class="primary" id="congratsContinue" type="button">Continue</button>
+  </div>
+</div>
+
+<!-- Admin password popup -->
 <div class="modalback" id="passwordModal">
   <div class="modal">
     <h2>Admin access</h2>
@@ -134,28 +128,9 @@
   </div>
 </div>
 
-<!-- Winner celebration popup -->
-<div class="celebration-backdrop" id="celebrationPopup">
-  <div class="celebration-box">
-    <button class="celebration-close" onclick="closeCelebration()">✕</button>
-    <div class="celebration-trophy">🏆</div>
-    <h2>Congratulations!</h2>
-    <p class="celebration-subtitle">FIRST PLACE WINNER</p>
-    <h3 id="celebrationWinner">Winner Name</h3>
-    <p id="celebrationTeam"></p>
-    <p id="celebrationPoints"></p>
-    <button class="primary" onclick="closeCelebration()">Continue</button>
-  </div>
-  <div id="celebrationConfetti"></div>
-</div>
-
 <footer class="creator-credit">Created by Jubithlal</footer>
 
 <script src="/script.js"></script>
 </body>
 </html>
 
-<script src="/script.js"></script>
-
-</body>
-</html>

@@ -45,11 +45,6 @@
         <label for="itemName">Arts item name</label>
         <input id="itemName" placeholder="Enter item name (e.g. Mohiniyattam)">
       </div>
-      <div style="grid-column:1/-1">
-        <label for="itemImage">Arts item image (automatically compressed to 2 MB maximum)</label>
-        <input id="itemImage" type="file" accept="image/jpeg,image/png,image/webp">
-        <small class="image-help" id="imageUploadHelp">Choose a JPG, PNG or WebP image. Larger images are compressed automatically before upload.</small>
-      </div>
     </div>
     <div class="actions">
       <button class="primary" id="saveItem">Add item</button>
@@ -78,10 +73,6 @@
         <button class="secondary" id="editResults">✎ Edit results</button>
         <button class="secondary" id="backHome">← All items</button>
       </div>
-    </div>
-
-    <div class="selected-art-image-wrap">
-      <img id="selectedArtImage" class="selected-art-image" alt="Arts item">
     </div>
 
     <div class="panel" id="resultForm">
@@ -188,7 +179,6 @@
   <div class="congrats-box">
     <button class="congrats-close" id="congratsClose"
             type="button" aria-label="Close">×</button>
-    <img id="congratsArtImage" class="congrats-art-image" alt="Arts item">
     <div class="congrats-trophy">🏆</div>
     <h2 id="congratsHeading">Congratulations!</h2>
     <p>FIRST PLACE WINNER</p>

@@ -33,6 +33,22 @@ async function validToken(request, secret) {
     return payload.exp > Math.floor(Date.now() / 1000) && payload.role === "admin";
   } catch { return false; }
 }
+let stateSchemaReady;
+async function ensureStateSchema(db) {
+  if (!stateSchemaReady) {
+    stateSchemaReady = (async () => {
+      await db.prepare("CREATE TABLE IF NOT EXISTS app_state (id INTEGER PRIMARY KEY, data TEXT NOT NULL)").run();
+      try { await db.prepare("ALTER TABLE app_state ADD COLUMN revision INTEGER NOT NULL DEFAULT 1").run(); }
+      catch (error) {
+        const columns = await db.prepare("PRAGMA table_info(app_state)").all();
+        if (!(columns.results || []).some(column => column.name === "revision")) throw error;
+      }
+      await db.prepare("INSERT OR IGNORE INTO app_state (id, data, revision) VALUES (1, '[]', 1)").run();
+    })().catch(error => { stateSchemaReady = null; throw error; });
+  }
+  return stateSchemaReady;
+}
+
 async function clientKey(request) {
   const ip = request.headers.get("CF-Connecting-IP") || "unknown";
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(ip));
@@ -75,20 +91,23 @@ export default {
     }
 
     if (url.pathname === "/api/data" && request.method === "GET") {
-      const row = await env.DB.prepare("SELECT data FROM app_state WHERE id = 1").first();
+      await ensureStateSchema(env.DB);
+      const row = await env.DB.prepare("SELECT data, revision FROM app_state WHERE id = 1").first();
       let items = [];
       if (row?.data) {
         try { items = JSON.parse(row.data); } catch { return json({ error: "Stored results are invalid" }, 500); }
       }
-      return json({ items: Array.isArray(items) ? items : [] });
+      return json({ items: Array.isArray(items) ? items : [], revision: Number(row?.revision || 1) });
     }
 
     if (url.pathname === "/api/data" && request.method === "PUT") {
+      await ensureStateSchema(env.DB);
       if (typeof env.AUTH_SECRET !== "string" || env.AUTH_SECRET.length < 32 ||
           !await validToken(request, env.AUTH_SECRET)) return json({ error: "Unauthorized" }, 401);
       let body;
       try { body = await request.json(); } catch { return json({ error: "Invalid JSON" }, 400); }
       if (!Array.isArray(body.items)) return json({ error: "Expected items array" }, 400);
+      if (!Number.isSafeInteger(body.revision) || body.revision < 1) return json({ error: "Reload the latest results before saving." }, 400);
       if (body.items.length > 5000) return json({ error: "Too many arts items (maximum 5,000)" }, 413);
       const ids = new Set();
       for (const item of body.items) {
@@ -110,10 +129,14 @@ export default {
       }
       const serialized = JSON.stringify(body.items);
       if (serialized.length > 500000) return json({ error: "Data is too large (maximum 500 KB)" }, 413);
-      await env.DB.prepare(
-        "INSERT INTO app_state (id, data) VALUES (1, ?) ON CONFLICT(id) DO UPDATE SET data = excluded.data"
-      ).bind(serialized).run();
-      return json({ ok: true });
+      const update = await env.DB.prepare(
+        "UPDATE app_state SET data = ?, revision = revision + 1 WHERE id = 1 AND revision = ?"
+      ).bind(serialized, body.revision).run();
+      if (!update.meta || update.meta.changes !== 1) {
+        const current = await env.DB.prepare("SELECT revision FROM app_state WHERE id = 1").first();
+        return json({ error: "Another administrator saved first. Latest results were not overwritten; reload and review your changes.", conflict: true, revision: Number(current?.revision || 1) }, 409);
+      }
+      return json({ ok: true, revision: body.revision + 1 });
     }
 
     if (url.pathname.startsWith("/api/")) return json({ error: "Not found" }, 404);

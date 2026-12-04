@@ -634,3 +634,34 @@ header {
     linear-gradient(135deg, rgba(8, 15, 29, .82), rgba(17, 29, 48, .72)),
     url("/arts-background.webp") center 42% / cover no-repeat;
 }
+
+/* White surfaces for all UI boxes; preserve the main page and header backgrounds. */
+.secondary {
+  background: #fff;
+  color: #172033;
+  border-color: #d5dbe5;
+}
+.card,
+.item-card,
+.panel,
+.place,
+.modal,
+.welcome-box,
+.congrats-box,
+.install-box {
+  background: #fff;
+  color: #172033;
+  border-color: #d5dbe5;
+}
+input,
+select,
+.winner-edit select,
+.search-box input {
+  background: #fff;
+  color: #172033;
+  border-color: #cbd3df;
+}
+.search-box input::placeholder,
+input::placeholder {
+  color: #667085;
+}

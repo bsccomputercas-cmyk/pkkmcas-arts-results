@@ -1,14 +1,113 @@
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PKKMCAS Arts Festival Results</title><link rel="stylesheet" href="/styles.css"></head>
-<body><header><div class="eyebrow">PKKMCAS College</div><h1>Arts Festival Results</h1><p class="subtitle">Official Arts Festival Results</p></header>
-<main class="wrap"><div class="toolbar"><button class="primary" id="topEdit">Edit / Manage</button></div>
-<section id="home"><h2>Team Scoreboard</h2><div class="podiums" id="teamScores"></div><h2>Arts Items</h2><div class="grid" id="itemsGrid"></div>
-<div class="panel" id="managePanel"><h2 id="formTitle">Add an Arts Item</h2><label for="itemName">Arts item name</label><input id="itemName" placeholder="e.g. Mime"><div class="actions"><button class="primary" id="saveItem">Add item</button><button class="secondary" id="cancelManage">Cancel</button></div></div></section>
-<section class="results" id="results"><div class="resulthead"><button class="secondary" id="backHome">← Back</button><h2 id="selectedTitle"></h2><button class="primary" id="editResults">Edit winners</button></div>
-<div class="panel" id="resultForm"><h2>Edit winners</h2><div class="formgrid">
-<div class="winner-edit"><label for="first">🥇 First place — winner</label><input id="first" placeholder="Winner name"><label for="firstGroup">Team / year</label><select id="firstGroup"><option value="">Choose group</option><option value="1">1st Team (First Year)</option><option value="2">2nd Team (Second Year)</option><option value="3">3rd Team (Third Year)</option></select><label for="firstScore">Points</label><input id="firstScore" type="number" min="0" value="5"></div>
-<div class="winner-edit"><label for="second">🥈 Second place — winner</label><input id="second" placeholder="Winner name"><label for="secondGroup">Team / year</label><select id="secondGroup"><option value="">Choose group</option><option value="1">1st Team (First Year)</option><option value="2">2nd Team (Second Year)</option><option value="3">3rd Team (Third Year)</option></select><label for="secondScore">Points</label><input id="secondScore" type="number" min="0" value="3"></div>
-<div class="winner-edit"><label for="third">🥉 Third place — winner</label><input id="third" placeholder="Winner name"><label for="thirdGroup">Team / year</label><select id="thirdGroup"><option value="">Choose group</option><option value="1">1st Team (First Year)</option><option value="2">2nd Team (Second Year)</option><option value="3">3rd Team (Third Year)</option></select><label for="thirdScore">Points</label><input id="thirdScore" type="number" min="0" value="1"></div></div><div class="actions"><button class="primary" id="saveResults">Save results</button><button class="secondary" id="cancelResults">Cancel</button></div></div><div class="podiums" id="podiums"></div></section>
-<p class="note">Official Arts Festival Results • PKKMCAS College</p></main>
-<div class="modalback" id="passwordModal"><div class="modal"><h2>Admin access</h2><p>Enter the password to add, delete, or edit arts items and results.</p><label for="password">Password</label><input id="password" type="password" placeholder="Enter password"><div class="error" id="passwordError"></div><div class="actions"><button class="primary" id="unlock">Unlock</button><button class="secondary" id="closeModal">Cancel</button></div></div></div>
-<footer class="creator-credit">Created by Jubithlal</footer><script src="/script.js"></script></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101827">
+<title>PKKMCAS College | Arts Results</title>
+
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+
+<!-- Welcome animation -->
+<div class="intro" id="intro" role="dialog" aria-label="Welcome">
+  <div class="intro-ring"><span>🎭</span></div>
+  <p class="intro-small">Welcome to</p>
+  <div class="intro-title" id="introTitle"></div>
+  <div class="intro-line"></div>
+  <p class="intro-sub">Arts Festival Results</p>
+  <p class="intro-by">Created by <b>Jubithlal</b></p>
+  <span class="intro-skip">Tap anywhere to skip</span>
+</div>
+
+<header>
+  <div class="eyebrow">College Arts Festival</div>
+  <h1>PKKMCAS COLLEGE</h1>
+  <p class="subtitle">Arts Festival Results</p>
+</header>
+<main class="wrap">
+  <section class="panel" id="scoreboard" style="display:block">
+    <h2>🏆 Team Scoreboard</h2>
+    <div class="podiums" id="teamScores"></div>
+  </section>
+  <div class="toolbar">
+    <button class="secondary" id="topEdit">🔒 Edit / Manage</button>
+  </div>
+
+  <section class="panel" id="managePanel">
+    <h2 id="formTitle">Add an Arts Item</h2>
+    <div class="formgrid">
+      <div style="grid-column:1/-1"><label for="itemName">Arts item name</label><input id="itemName" placeholder="Enter item name (e.g. Mohiniyattam)"></div>
+    </div>
+    <div class="actions">
+      <button class="primary" id="saveItem">Add item</button>
+      <button class="secondary" id="cancelManage">Cancel</button>
+    </div>
+  </section>
+
+  <section id="home">
+    <div class="grid" id="itemsGrid"></div>
+  </section>
+
+  <section class="results" id="results">
+    <div class="resulthead">
+      <h2 id="selectedTitle">Item Results</h2>
+      <div class="actions" style="margin:0">
+        <button class="secondary" id="editResults">✎ Edit results</button>
+        <button class="secondary" id="backHome">← All items</button>
+      </div>
+    </div>
+    <div class="panel" id="resultForm">
+      <h2>Edit winners</h2>
+      <div class="formgrid">
+        <div class="winner-edit"><label for="first">🥇 First place — winner</label><input id="first" placeholder="Winner name"><label for="firstGroup">Team / year</label><select id="firstGroup"><option value="">Choose group</option><option value="1">1st Team (First Year)</option><option value="2">2nd Team (Second Year)</option><option value="3">3rd Team (Third Year)</option></select><label for="firstScore">Points</label><input id="firstScore" type="number" min="0" step="1" value="5"></div>
+        <div class="winner-edit"><label for="second">🥈 Second place — winner</label><input id="second" placeholder="Winner name"><label for="secondGroup">Team / year</label><select id="secondGroup"><option value="">Choose group</option><option value="1">1st Team (First Year)</option><option value="2">2nd Team (Second Year)</option><option value="3">3rd Team (Third Year)</option></select><label for="secondScore">Points</label><input id="secondScore" type="number" min="0" step="1" value="3"></div>
+        <div class="winner-edit"><label for="third">🥉 Third place — winner</label><input id="third" placeholder="Winner name"><label for="thirdGroup">Team / year</label><select id="thirdGroup"><option value="">Choose group</option><option value="1">1st Team (First Year)</option><option value="2">2nd Team (Second Year)</option><option value="3">3rd Team (Third Year)</option></select><label for="thirdScore">Points</label><input id="thirdScore" type="number" min="0" step="1" value="1"></div>
+      </div>
+      <div class="actions">
+        <button class="primary" id="saveResults">Save results</button>
+        <button class="secondary" id="cancelResults">Cancel</button>
+      </div>
+    </div>
+    <div class="podiums" id="podiums"></div>
+  </section>
+  <p class="note">Official Arts Festival Results • PKKMCAS College</p>
+</main>
+
+<!-- Celebration pop-up -->
+<div class="celebrate" id="celebrate" role="dialog" aria-modal="true" aria-labelledby="celName">
+  <canvas id="confetti"></canvas>
+  <div class="cel-card">
+    <div class="cel-trophy">🏆</div>
+    <p class="cel-item" id="celItem"></p>
+    <p class="cel-label" id="celLabel"></p>
+    <h2 id="celName"></h2>
+    <p class="cel-group" id="celGroup"></p>
+    <p class="cel-points" id="celPoints"></p>
+    <button class="primary" id="celClose">Continue</button>
+  </div>
+</div>
+
+<div class="modalback" id="passwordModal">
+  <div class="modal">
+    <h2>Admin access</h2>
+    <p style="color:var(--muted)">Enter the password to add, delete, or edit arts items and results.</p>
+    <label for="password">Password</label>
+    <input id="password" type="password" placeholder="Enter password">
+    <div class="error" id="passwordError"></div>
+    <div class="actions">
+      <button class="primary" id="unlock">Unlock</button>
+      <button class="secondary" id="closeModal">Cancel</button>
+    </div>
+  </div>
+</div>
+
+
+
+<footer class="creator-credit">Created by Jubithlal</footer>
+
+
+  <script src="/script.js"></script>
+</body>
+</html>

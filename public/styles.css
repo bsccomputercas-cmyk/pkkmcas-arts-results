@@ -687,3 +687,16 @@ input::placeholder {
 .item-open h3 {
   color: #111111;
 }
+
+/* Improve readability of group names and point totals in the compact scoreboard. */
+
+#scoreboard .place strong {
+  font-size: 16px;
+  line-height: 1.3;
+  margin: 7px 0;
+}
+#scoreboard .winner {
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.3;
+}

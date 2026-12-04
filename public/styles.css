@@ -637,7 +637,7 @@ header {
 
 /* White surfaces for all UI boxes; preserve the main page and header backgrounds. */
 .secondary {
-  background: #fff;
+  background: #f0f0f0;
   color: #172033;
   border-color: #d5dbe5;
 }
@@ -649,7 +649,7 @@ header {
 .welcome-box,
 .congrats-box,
 .install-box {
-  background: #fff;
+  background: #f0f0f0;
   color: #172033;
   border-color: #d5dbe5;
 }
@@ -657,7 +657,7 @@ input,
 select,
 .winner-edit select,
 .search-box input {
-  background: #fff;
+  background: #f0f0f0;
   color: #172033;
   border-color: #cbd3df;
 }

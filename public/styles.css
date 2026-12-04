@@ -659,25 +659,30 @@ input::placeholder {
 
 /* Requested refinements: compact centered team scoreboard and dark arts-item names. */
 #scoreboard {
-  width: min(760px, 100%);
-  margin: 0 auto 20px;
-  padding: 16px;
+  width: min(600px, 100%);
+  margin: 0 auto 16px;
+  padding: 12px;
 }
 #scoreboard h2 {
-  margin-bottom: 12px;
+  font-size: 20px;
+  margin-bottom: 8px;
 }
 #scoreboard .podiums {
-  gap: 10px;
+  gap: 8px;
 }
 #scoreboard .place {
-  min-height: 112px;
-  padding: 14px 10px;
+  min-height: 92px;
+  padding: 10px 8px;
+  border-radius: 11px;
 }
 #scoreboard .medal {
-  font-size: 24px;
+  font-size: 20px;
+}
+#scoreboard .place strong {
+  margin: 5px 0;
 }
 #scoreboard .winner {
-  font-size: 15px;
+  font-size: 13px;
 }
 .item-open,
 .item-open h3 {

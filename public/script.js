@@ -30,7 +30,7 @@ async function persist() {
       sessionStorage.removeItem("pkkmcasAdminToken");
       unlocked = false;
       alert("Admin session expired. Please unlock again.");
-      return;
+      return false;
     }
 
     if (response.status === 409) {

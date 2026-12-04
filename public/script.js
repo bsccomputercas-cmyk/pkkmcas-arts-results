@@ -44,9 +44,9 @@ async function persist() {
 /* Team scoreboard */
 function renderScoreboard() {
   const groups = [
-    ["1", "1st Team", "First Year"],
-    ["2", "2nd Team", "Second Year"],
-    ["3", "3rd Team", "Third Year"]
+    ["1", "Group1-Jwala"],
+    ["2", "Group 2-Dhwani"],
+    ["3", "Group3- vajra"]
   ];
 
   const totals = {
@@ -69,10 +69,10 @@ function renderScoreboard() {
     });
   });
 
-  $("teamScores").innerHTML = groups.map(([id, title, year]) => `
+  $("teamScores").innerHTML = groups.map(([id, title]) => `
     <div class="place">
       <div class="medal">🏆</div>
-      <strong>${title} (${year})</strong>
+      <strong>${title}</strong>
       <div class="winner">${totals[id]} points</div>
     </div>
   `).join("");
@@ -195,9 +195,9 @@ function openItem(id, showPopup = true) {
   $("resultForm").style.display = "none";
 
   const teamNames = {
-    "1": "1st Team (First Year)",
-    "2": "2nd Team (Second Year)",
-    "3": "3rd Team (Third Year)"
+    "1": "Group1-Jwala",
+    "2": "Group 2-Dhwani",
+    "3": "Group3- vajra"
   };
 
   const firstTeam = item.firstGroup

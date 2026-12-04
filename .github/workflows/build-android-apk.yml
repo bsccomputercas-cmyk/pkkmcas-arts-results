@@ -17,6 +17,20 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
+      - name: Create current source ZIP
+        run: |
+          zip -r PKKMCAS_Arts_Results_Current.zip . \
+            -x ".git/*" "android/.gradle/*" "android/app/build/*" \
+               "PKKMCAS_Arts_Results_Current.zip" "PKKMCAS_Cloudflare_GitHub_Ready.zip"
+
+      - name: Upload current source ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: PKKMCAS-Current-Source-ZIP
+          path: PKKMCAS_Arts_Results_Current.zip
+          if-no-files-found: error
+          retention-days: 30
+
       - name: Set up Java
         uses: actions/setup-java@v4
         with:

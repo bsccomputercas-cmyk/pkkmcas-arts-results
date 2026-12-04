@@ -1,6 +1,8 @@
 package com.pkkmcas.artsresults;
 
 import android.app.Activity;
+import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
 import android.webkit.WebChromeClient;
 import android.webkit.WebView;
@@ -49,6 +51,16 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public boolean isInstalled() {
             return true;
+        }
+
+        // Opens Android's own uninstall confirmation; Android requires the user to confirm.
+        @JavascriptInterface
+        public void uninstallApp() {
+            runOnUiThread(() -> {
+                Intent uninstallIntent = new Intent(Intent.ACTION_DELETE);
+                uninstallIntent.setData(Uri.parse("package:" + getPackageName()));
+                startActivity(uninstallIntent);
+            });
         }
     }
 

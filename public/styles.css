@@ -534,10 +534,9 @@ body::before {
   pointer-events: none;
   background: linear-gradient(
     135deg,
-    #24143b 0%,
-    #63345f 32%,
-    #b45b69 62%,
-    #e6a35b 100%
+    #21132F 0%,
+    #542B55 50%,
+    #A65E68 100%
   );
   opacity: 1;
 }

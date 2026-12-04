@@ -532,7 +532,7 @@ body::before {
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background-image: url("/arts-background.webp");
+  background-image: url("/rangrez-arts-main-bg.webp");
   background-repeat: no-repeat;
   background-position: center center;
   background-size: cover;

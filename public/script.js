@@ -1,7 +1,7 @@
-
 let data = [];
 let authToken = sessionStorage.getItem("pkkmcasAdminToken") || "";
 let selectedId = null, pendingAction = null, editingItemId = null, unlocked = false;
+
 const $ = id => document.getElementById(id);
 
 async function persist(){
@@ -9,6 +9,7 @@ async function persist(){
     alert("Please unlock admin access again.");
     return;
   }
+
   try {
     const response = await fetch("/api/data", {
       method: "PUT",
@@ -29,34 +30,39 @@ async function persist(){
 
     if(!response.ok) throw new Error("Save failed");
     renderScoreboard();
+
   } catch(error) {
     alert("Could not save to the shared database. Check your internet connection and try again.");
   }
 }
 
 function renderScoreboard(){
- const groups=[
-   ["1","1st Team","First Year"],
-   ["2","2nd Team","Second Year"],
-   ["3","3rd Team","Third Year"]
- ];
- const totals={"1":0,"2":0,"3":0};
+  const groups=[
+    ["1","1st Team","First Year"],
+    ["2","2nd Team","Second Year"],
+    ["3","3rd Team","Third Year"]
+  ];
 
- data.forEach(item=>["first","second","third"].forEach(place=>{
-   const g=item[place+"Group"];
-   const pts=Number(item[place+"Score"] ?? ({first:5,second:3,third:1}[place]));
-   if(g && totals[g]!==undefined && item[place]){
-     totals[g]+=Number.isFinite(pts)?pts:0;
-   }
- }));
+  const totals={"1":0,"2":0,"3":0};
 
- $("teamScores").innerHTML=groups.map(([id,title,year])=>
-   `<div class="place">
-     <div class="medal">🏆</div>
-     <strong>${title} (${year})</strong>
-     <div class="winner">${totals[id]} points</div>
-   </div>`
- ).join("");
+  data.forEach(item=>{
+    ["first","second","third"].forEach(place=>{
+      const g=item[place+"Group"];
+      const pts=Number(item[place+"Score"] ?? ({first:5,second:3,third:1}[place]));
+
+      if(g && totals[g]!==undefined && item[place]){
+        totals[g]+=Number.isFinite(pts)?pts:0;
+      }
+    });
+  });
+
+  $("teamScores").innerHTML=groups.map(([id,title,year])=>
+    `<div class="place">
+      <div class="medal">🏆</div>
+      <strong>${title} (${year})</strong>
+      <div class="winner">${totals[id]} points</div>
+    </div>`
+  ).join("");
 }
 
 function esc(s){
@@ -86,235 +92,242 @@ function authorized(action){
 }
 
 function renderItems(){
- const grid=$("itemsGrid");
+  const grid=$("itemsGrid");
 
- if(!data.length){
-   grid.innerHTML='<div class="empty"><h3>No arts items added yet</h3><p>Use “Edit / Manage” to add your first item.</p></div>';
-   return;
- }
+  if(!data.length){
+    grid.innerHTML='<div class="empty"><h3>No arts items added yet</h3><p>Use “Edit / Manage” to add your first item.</p></div>';
+    return;
+  }
 
- grid.innerHTML=data.map(item=>`
-   <div class="item-card">
-     <button class="item-open" data-open-id="${esc(item.id)}">
-       <span class="tag">Arts item</span>
-       <h3>${esc(item.name)}</h3>
-     </button>
-     <button class="delete-item" data-delete-id="${esc(item.id)}">🗑 Delete item</button>
-   </div>
- `).join("");
+  grid.innerHTML=data.map(item=>
+    `<div class="item-card">
+      <button class="item-open" data-open-id="${esc(item.id)}">
+        <span class="tag">Arts item</span>
+        <h3>${esc(item.name)}</h3>
+      </button>
+      <button class="delete-item" data-delete-id="${esc(item.id)}">🗑 Delete item</button>
+    </div>`
+  ).join("");
 
- grid.querySelectorAll("[data-open-id]").forEach(btn=>
-   btn.addEventListener("click",()=>openItem(btn.dataset.openId))
- );
+  grid.querySelectorAll("[data-open-id]").forEach(btn=>{
+    btn.addEventListener("click",()=>openItem(btn.dataset.openId));
+  });
 
- grid.querySelectorAll("[data-delete-id]").forEach(btn=>
-   btn.addEventListener("click",()=>{
-     const id=btn.dataset.deleteId;
+  grid.querySelectorAll("[data-delete-id]").forEach(btn=>{
+    btn.addEventListener("click",()=>{
+      const id=btn.dataset.deleteId;
 
-     authorized(()=>{
-       const item=data.find(x=>x.id===id);
-       if(!item)return;
+      authorized(()=>{
+        const item=data.find(x=>x.id===id);
+        if(!item)return;
 
-       if(!confirm(`Delete "${item.name}" and its saved results? This cannot be undone.`))return;
+        if(!confirm(`Delete "${item.name}" and its saved results? This cannot be undone.`))return;
 
-       data=data.filter(x=>x.id!==id);
-       persist();
+        data=data.filter(x=>x.id!==id);
+        persist();
 
-       if(selectedId===id)showHome();
-       else renderItems();
-     });
-   })
- );
+        if(selectedId===id){
+          showHome();
+        } else {
+          renderItems();
+        }
+      });
+    });
+  });
 }
 
-/* Open the results page and show congratulations first */
 function openItem(id){
- selectedId=id;
- const item=data.find(x=>x.id===id);
- if(!item)return;
+  selectedId=id;
 
- $("home").style.display="none";
- $("results").style.display="block";
- $("selectedTitle").textContent=item.name;
- $("resultForm").style.display="none";
+  const item=data.find(x=>x.id===id);
+  if(!item)return;
 
- const teamNames={
-   "1":"1st Team (First Year)",
-   "2":"2nd Team (Second Year)",
-   "3":"3rd Team (Third Year)"
- };
+  $("home").style.display="none";
+  $("results").style.display="block";
+  $("selectedTitle").textContent=item.name;
+  $("resultForm").style.display="none";
 
- const firstTeam=item.firstGroup
-   ? teamNames[item.firstGroup]
-   : "";
+  const teamNames={
+    "1":"1st Team (First Year)",
+    "2":"2nd Team (Second Year)",
+    "3":"3rd Team (Third Year)"
+  };
 
- $("congratsWinner").textContent=item.first || "Not announced";
- $("congratsTeam").textContent=firstTeam;
- $("congratsPoints").textContent=item.first
-   ? Number(item.firstScore ?? 5)+" points"
-   : "";
+  const firstTeam=item.firstGroup ? teamNames[item.firstGroup] : "";
 
- /* Prepare all three results behind the popup */
- $("podiums").innerHTML=[
-   ["🥇","FIRST PLACE",item.first,"first"],
-   ["🥈","SECOND PLACE",item.second,"second"],
-   ["🥉","THIRD PLACE",item.third,"third"]
- ].map(([medal,label,name,p])=>{
-   const g=item[p+"Group"];
-   const team=g?teamNames[g]:"";
+  $("congratsWinner").textContent=item.first || "Not announced";
+  $("congratsTeam").textContent=firstTeam;
+  $("congratsPoints").textContent=item.first
+    ? Number(item.firstScore ?? 5)+" points"
+    : "";
 
-   return `<div class="place">
-     <div class="medal">${medal}</div>
-     <strong>${label}</strong>
-     <div class="winner">${name?esc(name):"Not announced"}</div>
-     <div>${team?esc(team):""}</div>
-     <div>${name?Number(item[p+"Score"] ?? ({first:5,second:3,third:1}[p]))+" points":""}</div>
-   </div>`;
- }).join("");
+  $("podiums").innerHTML=[
+    ["🥇","FIRST PLACE",item.first,"first"],
+    ["🥈","SECOND PLACE",item.second,"second"],
+    ["🥉","THIRD PLACE",item.third,"third"]
+  ].map(([medal,label,name,p])=>{
+    const g=item[p+"Group"];
+    const team=g ? teamNames[g] : "";
 
- /* Show centred congratulations popup */
- $("congratsOverlay").style.display="flex";
+    return `<div class="place">
+      <div class="medal">${medal}</div>
+      <strong>${label}</strong>
+      <div class="winner">${name ? esc(name) : "Not announced"}</div>
+      <div>${team ? esc(team) : ""}</div>
+      <div>${name ? Number(item[p+"Score"] ?? ({first:5,second:3,third:1}[p]))+" points" : ""}</div>
+    </div>`;
+  }).join("");
+
+  // Show congratulations only once for this arts item.
+  showCongratsOnce(id);
 }
 
-/* Close popup to reveal complete results */
 function closeCongrats(){
- $("congratsOverlay").style.display="none";
+  hideCongrats();
 }
 
 $("congratsContinue").onclick=closeCongrats;
 $("congratsClose").onclick=closeCongrats;
 
 function showHome(){
- $("results").style.display="none";
- $("home").style.display="block";
- renderItems();
+  hideCongrats();
+  $("results").style.display="none";
+  $("home").style.display="block";
+  renderItems();
 }
 
 $("topEdit").onclick=()=>authorized(()=>{
- $("managePanel").style.display="block";
- $("itemName").value="";
- editingItemId=null;
- $("formTitle").textContent="Add an Arts Item";
- $("saveItem").textContent="Add item";
- $("managePanel").scrollIntoView({behavior:"smooth"});
+  $("managePanel").style.display="block";
+  $("itemName").value="";
+  editingItemId=null;
+  $("formTitle").textContent="Add an Arts Item";
+  $("saveItem").textContent="Add item";
+  $("managePanel").scrollIntoView({behavior:"smooth"});
 });
 
 $("saveItem").onclick=()=>{
- const name=$("itemName").value.trim();
+  const name=$("itemName").value.trim();
 
- if(!name){
-   alert("Please enter an arts item name.");
-   return;
- }
+  if(!name){
+    alert("Please enter an arts item name.");
+    return;
+  }
 
- if(editingItemId){
-   const it=data.find(x=>x.id===editingItemId);
-   if(it)it.name=name;
- } else {
-   data.push({
-     id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),
-     name,
-     first:"",
-     second:"",
-     third:""
-   });
- }
+  if(editingItemId){
+    const it=data.find(x=>x.id===editingItemId);
+    if(it)it.name=name;
+  } else {
+    data.push({
+      id:crypto.randomUUID ? crypto.randomUUID() : String(Date.now()),
+      name,
+      first:"",
+      second:"",
+      third:""
+    });
+  }
 
- persist();
- $("managePanel").style.display="none";
- renderItems();
+  persist();
+  $("managePanel").style.display="none";
+  renderItems();
 };
 
 $("cancelManage").onclick=()=>{
- $("managePanel").style.display="none";
+  $("managePanel").style.display="none";
 };
 
 $("backHome").onclick=showHome;
 
 $("editResults").onclick=()=>authorized(()=>{
- const item=data.find(x=>x.id===selectedId);
- if(!item)return;
+  const item=data.find(x=>x.id===selectedId);
+  if(!item)return;
 
- ["first","second","third"].forEach((p,i)=>{
-   $(p).value=item[p]||"";
-   $(p+"Group").value=item[p+"Group"]||"";
-   $(p+"Score").value=item[p+"Score"] ?? [5,3,1][i];
- });
+  ["first","second","third"].forEach((p,i)=>{
+    $(p).value=item[p] || "";
+    $(p+"Group").value=item[p+"Group"] || "";
+    $(p+"Score").value=item[p+"Score"] ?? [5,3,1][i];
+  });
 
- $("resultForm").style.display="block";
- $("resultForm").scrollIntoView({behavior:"smooth"});
+  $("resultForm").style.display="block";
+  $("resultForm").scrollIntoView({behavior:"smooth"});
 });
 
 $("saveResults").onclick=()=>{
- const item=data.find(x=>x.id===selectedId);
- if(!item)return;
+  const item=data.find(x=>x.id===selectedId);
+  if(!item)return;
 
- ["first","second","third"].forEach((p,i)=>{
-   item[p]=$(p).value.trim();
-   item[p+"Group"]=$(p+"Group").value;
-   item[p+"Score"]=Math.max(0,Number($(p+"Score").value)||0);
+  ["first","second","third"].forEach((p,i)=>{
+    item[p]=$(p).value.trim();
+    item[p+"Group"]=$(p+"Group").value;
+    item[p+"Score"]=Math.max(0,Number($(p+"Score").value)||0);
 
-   if(!item[p])item[p+"Group"]="";
- });
+    if(!item[p])item[p+"Group"]="";
+  });
 
- persist();
- openItem(selectedId);
+  persist();
+  openItem(selectedId);
 };
 
 $("cancelResults").onclick=()=>{
- $("resultForm").style.display="none";
+  $("resultForm").style.display="none";
 };
 
 $("unlock").onclick=async()=>{
- $("unlock").disabled=true;
+  $("unlock").disabled=true;
 
- try {
-   const response = await fetch("/api/login", {
-     method:"POST",
-     headers:{"Content-Type":"application/json"},
-     body:JSON.stringify({password:$("password").value})
-   });
+  try {
+    const response = await fetch("/api/login", {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({password:$("password").value})
+    });
 
-   const result = await response.json();
+    const result = await response.json();
 
-   if(response.ok && result.token){
-     authToken=result.token;
-     sessionStorage.setItem("pkkmcasAdminToken", authToken);
-     unlocked=true;
-     $("passwordModal").style.display="none";
+    if(response.ok && result.token){
+      authToken=result.token;
+      sessionStorage.setItem("pkkmcasAdminToken", authToken);
+      unlocked=true;
+      $("passwordModal").style.display="none";
 
-     const fn=pendingAction;
-     pendingAction=null;
-     if(fn)fn();
-   } else {
-     $("passwordError").textContent="Incorrect password. Please try again.";
-   }
- } catch(error) {
-   $("passwordError").textContent="Could not connect. Please try again.";
- } finally {
-   $("unlock").disabled=false;
- }
+      const fn=pendingAction;
+      pendingAction=null;
+
+      if(fn)fn();
+
+    } else {
+      $("passwordError").textContent="Incorrect password. Please try again.";
+    }
+
+  } catch(error) {
+    $("passwordError").textContent="Could not connect. Please try again.";
+
+  } finally {
+    $("unlock").disabled=false;
+  }
 };
 
 $("password").addEventListener("keydown",e=>{
- if(e.key==="Enter")$("unlock").click();
+  if(e.key==="Enter")$("unlock").click();
 });
 
 $("closeModal").onclick=()=>{
- $("passwordModal").style.display="none";
- pendingAction=null;
+  $("passwordModal").style.display="none";
+  pendingAction=null;
 };
 
 async function refreshSharedData(){
   try {
     const response = await fetch("/api/data", {cache:"no-store"});
-    if(!response.ok) throw new Error("Could not load shared data");
+
+    if(!response.ok)throw new Error("Could not load shared data");
 
     const result = await response.json();
+
     data = Array.isArray(result.items) ? result.items : [];
 
     renderItems();
     renderScoreboard();
+    showWelcome();
 
     if(
       selectedId &&
@@ -323,10 +336,78 @@ async function refreshSharedData(){
     ){
       openItem(selectedId);
     }
+
   } catch(error) {
-    $("itemsGrid").innerHTML='<div class="empty"><h3>Unable to load results</h3><p>Please check your internet connection and refresh.</p></div>';
+    showWelcome();
+
+    $("itemsGrid").innerHTML=
+      '<div class="empty"><h3>Unable to load results</h3><p>Please check your internet connection and refresh.</p></div>';
   }
 }
 
 refreshSharedData();
 setInterval(refreshSharedData, 5000);
+
+
+// WELCOME POPUP: SHOW ONLY ONCE ON THIS BROWSER.
+function closeWelcome(){
+  const overlay=$("welcomeOverlay");
+
+  if(overlay){
+    overlay.classList.remove("show");
+  }
+
+  try {
+    localStorage.setItem("pkkmcasWelcomeSeen","1");
+  } catch(e) {}
+}
+
+const welcomeContinue=$("welcomeContinue");
+
+if(welcomeContinue){
+  welcomeContinue.addEventListener("click",closeWelcome);
+}
+
+function showWelcome(){
+  const overlay=$("welcomeOverlay");
+  if(!overlay)return;
+
+  let alreadySeen=false;
+
+  try {
+    alreadySeen=localStorage.getItem("pkkmcasWelcomeSeen")==="1";
+  } catch(e) {}
+
+  if(!alreadySeen){
+    overlay.classList.add("show");
+  }
+}
+
+
+// CONGRATULATIONS POPUP: SHOW ONCE FOR EACH ARTS ITEM.
+const congratsOverlay=$("congratsOverlay");
+
+function showCongratsOnce(itemId){
+  if(!congratsOverlay)return;
+
+  const key="pkkmcasCongratsSeen_"+itemId;
+  let alreadySeen=false;
+
+  try {
+    alreadySeen=localStorage.getItem(key)==="1";
+  } catch(e) {}
+
+  if(!alreadySeen){
+    congratsOverlay.classList.add("show");
+
+    try {
+      localStorage.setItem(key,"1");
+    } catch(e) {}
+  }
+}
+
+function hideCongrats(){
+  if(congratsOverlay){
+    congratsOverlay.classList.remove("show");
+  }
+}

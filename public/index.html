@@ -6,6 +6,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#101827">
 <title>PKKMCAS College | Arts Results</title>
+<meta name="theme-color" content="#101827">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
@@ -141,6 +144,21 @@
     <p>Official Arts Festival Results</p>
     <p class="welcome-credit">Created by Jubithlal</p>
     <button class="primary" id="welcomeContinue">Continue</button>
+  </div>
+</div>
+
+
+<!-- Install app popup: shown after the welcome popup -->
+<div class="install-overlay" id="installOverlay" aria-modal="true" role="dialog" aria-labelledby="installHeading">
+  <div class="install-box">
+    <div class="install-icon">📲</div>
+    <h2 id="installHeading">Install PKKMCAS Arts Results?</h2>
+    <p>Add the college Arts Results website to your phone as an app for quick access.</p>
+    <p class="install-help" id="installHelp">You can install it now or continue using the website.</p>
+    <div class="actions install-actions">
+      <button class="primary" id="installAppButton" type="button">Install</button>
+      <button class="secondary" id="cancelInstallButton" type="button">Cancel</button>
+    </div>
   </div>
 </div>
 

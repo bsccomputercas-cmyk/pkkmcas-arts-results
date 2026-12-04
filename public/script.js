@@ -257,16 +257,6 @@ $("congratsClose").onclick = closeCongrats;
 /* Welcome popup followed by the app-install popup */
 let deferredInstallPrompt = null;
 
-function isNativeAndroidApp() {
-  try {
-    return !!(window.PKKMCASApp &&
-      typeof window.PKKMCASApp.isInstalled === "function" &&
-      window.PKKMCASApp.isInstalled());
-  } catch (error) {
-    return false;
-  }
-}
-
 function appIsInstalled() {
   // The native Android APK exposes this bridge so its WebView is recognised
   // as an already-installed app and never shows the PWA install prompt.
@@ -303,37 +293,6 @@ function closeWelcome() {
 }
 
 $("welcomeContinue").onclick = closeWelcome;
-
-// Show app-removal settings only inside an installed app (native APK or PWA).
-// A normal website visit must not show an uninstall control.
-if (appIsInstalled()) {
-  $("appSettings").style.display = "block";
-}
-
-$("uninstallAppButton").onclick = () => {
-  if (!appIsInstalled()) return;
-
-  // The native Android wrapper can request Android's own uninstall confirmation.
-  if (isNativeAndroidApp() &&
-      typeof window.PKKMCASApp.uninstallApp === "function") {
-    if (confirm("Uninstall PKKMCAS Arts Results from this phone? Android will ask you to confirm.")) {
-      window.PKKMCASApp.uninstallApp();
-    }
-    return;
-  }
-
-  // PWAs cannot silently uninstall themselves; explain the device's native removal steps.
-  const isAppleMobile = /iphone|ipad|ipod/i.test(navigator.userAgent) ||
-    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-
-  if (isAppleMobile) {
-    alert("To remove PKKMCAS Arts Results on iPhone or iPad:\n\n1. Return to your Home Screen.\n2. Touch and hold the PKKMCAS Arts Results icon.\n3. Tap Remove App (or Delete Bookmark, depending on iOS version).\n4. Confirm Delete App / Delete.\n\nThis removes the installed Home Screen app. Your college results remain saved online.");
-  } else if (/android/i.test(navigator.userAgent)) {
-    alert("To uninstall PKKMCAS Arts Results on Android:\n\n1. Return to your Home Screen or app list.\n2. Touch and hold the PKKMCAS Arts Results icon.\n3. Tap App info, then Uninstall.\n4. Confirm Uninstall.\n\nYou can also open Settings > Apps > PKKMCAS Arts Results > Uninstall. Your college results remain saved online.");
-  } else {
-    alert("To remove this installed web app, open the browser's app menu and choose Uninstall / Remove app. Your college results remain saved online.");
-  }
-};
 
 $("cancelInstallButton").onclick = () => {
   $("installOverlay").style.display = "none";

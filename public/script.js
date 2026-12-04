@@ -199,7 +199,9 @@ function renderItems() {
 
         persist().then(saved => {
           if (!saved) {
-            refreshSharedData();
+            // Force a reload after a failed delete, even if the manage panel is open.
+            // This restores the server copy instead of leaving a local-only deletion visible.
+            refreshSharedData(true);
             return;
           }
           if (selectedId === id) {

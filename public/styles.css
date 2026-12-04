@@ -595,3 +595,31 @@ body::before {
   font-weight: 600;
   letter-spacing: 1.2px;
 }
+
+
+/* Rangrez2K26 title emphasis: larger display type and refreshed festival colours. */
+.festival-name,
+.welcome-festival-name {
+  font-family: Georgia, "Palatino Linotype", "Book Antiqua", serif;
+  font-size: clamp(42px, 8vw, 68px);
+  font-weight: 900;
+  letter-spacing: 1.8px;
+  line-height: 1.04;
+  background: linear-gradient(100deg, #ff8a5b 5%, #ffd166 48%, #ff70b7 92%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: #ffd166;
+  text-shadow: 0 5px 24px rgba(255, 112, 183, .18);
+}
+.festival-tagline,
+.welcome-festival-tagline {
+  font-family: Georgia, "Palatino Linotype", "Book Antiqua", serif;
+  color: #8be9ff;
+  font-weight: 700;
+  letter-spacing: 1.6px;
+}
+.welcome-festival-name {
+  font-size: clamp(44px, 9vw, 72px);
+  margin-top: 20px;
+}

@@ -637,33 +637,33 @@ header {
 
 /* White surfaces for all UI boxes; preserve the main page and header backgrounds. */
 .secondary {
-  background: #e2e2e2;
+  background: #f3ead7;
   color: #172033;
-  border-color: #d5dbe5;
+  border-color: #dfcfaa;
 }
 .card,
 .item-card,
 .panel,
 .place {
-  background: #e2e2e2;
+  background: #f3ead7;
   color: #172033;
-  border-color: #d5dbe5;
+  border-color: #dfcfaa;
 }
 .modal,
 .welcome-box,
 .congrats-box,
 .install-box {
-  background: #e2e2e2;
-  color: #172033;
-  border-color: #d5dbe5;
+  background: #000;
+  color: #fff;
+  border-color: #dfcfaa;
 }
 input,
 select,
 .winner-edit select,
 .search-box input {
-  background: #e2e2e2;
+  background: #f3ead7;
   color: #172033;
-  border-color: #cbd3df;
+  border-color: #dfcfaa;
 }
 .search-box input::placeholder,
 input::placeholder {

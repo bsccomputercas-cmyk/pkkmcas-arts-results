@@ -644,13 +644,17 @@ header {
 .card,
 .item-card,
 .panel,
-.place,
+.place {
+  background: #e2e2e2;
+  color: #172033;
+  border-color: #d5dbe5;
+}
 .modal,
 .welcome-box,
 .congrats-box,
 .install-box {
-  background: #e2e2e2;
-  color: #172033;
+  background: #000;
+  color: #fff;
   border-color: #d5dbe5;
 }
 input,

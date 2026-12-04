@@ -521,7 +521,7 @@ input,select {
 }
 
 
-/* Subtle arts-themed background: decorative only, content remains above it. */
+/* Main page background: warm ombre gradient, with no background image. */
 body {
   position: relative;
   isolation: isolate;
@@ -532,28 +532,14 @@ body::before {
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background-image: url("/rangrez-arts-main-bg.webp");
-  background-repeat: no-repeat;
-  background-position: center center;
-  background-size: cover;
-  opacity: .28;
-  animation: artsBackdropDrift 34s ease-in-out infinite alternate;
-  will-change: background-position, transform;
-}
-@keyframes artsBackdropDrift {
-  from { background-position: 49% 50%; transform: scale(1); }
-  to { background-position: 51% 48%; transform: scale(1.025); }
-}
-@media (max-width: 560px) {
-  body::before {
-    background-position: center center;
-    background-size: cover;
-    opacity: .24;
-    animation-duration: 42s;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  body::before { animation: none; }
+  background: linear-gradient(
+    135deg,
+    #24143b 0%,
+    #63345f 32%,
+    #b45b69 62%,
+    #e6a35b 100%
+  );
+  opacity: 1;
 }
 
 

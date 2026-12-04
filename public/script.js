@@ -341,34 +341,47 @@ $("cancelInstallButton").onclick = () => {
 
 $("installAppButton").onclick = async () => {
   if (appIsInstalled()) {
-    $("installHelp").textContent = "The app is already installed on this device.";
+    $("installHelp").textContent = "PKKMCAS Arts Results is already installed on this device.";
     return;
   }
 
-  if (deferredInstallPrompt) {
-    deferredInstallPrompt.prompt();
-    const choice = await deferredInstallPrompt.userChoice;
+  const ua = navigator.userAgent || "";
+  const isAppleMobile = /iphone|ipad|ipod/i.test(ua) ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const isAndroid = /android/i.test(ua);
+  const isSafari = /^((?!chrome|crios|android).)*safari/i.test(ua);
+
+  // Android: show the native install confirmation immediately after the tap.
+  if (isAndroid && deferredInstallPrompt) {
+    const promptEvent = deferredInstallPrompt;
     deferredInstallPrompt = null;
-    $("installOverlay").style.display = "none";
-    if (choice && choice.outcome === "dismissed") {
-      $("installHelp").textContent = "Installation was cancelled. You can install later from your browser menu.";
+    try {
+      await promptEvent.prompt();
+      const choice = await promptEvent.userChoice;
+      $("installHelp").textContent = choice && choice.outcome === "accepted"
+        ? "Installation started. Follow the confirmation shown by your device."
+        : "Installation was cancelled. Tap Install again whenever you are ready.";
+    } catch (error) {
+      $("installHelp").textContent = "The browser could not open its install prompt. Open this website in Chrome and choose Install app from the browser menu.";
     }
     return;
   }
 
-  const isAppleMobile = /iphone|ipad|ipod/i.test(navigator.userAgent) ||
-    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-
+  // iOS requires the user to confirm Add to Home Screen in Safari.
   if (isAppleMobile) {
-    $("installHelp").textContent =
-      "On iPhone or iPad: open this website in Safari, tap the Share button, scroll down, and choose “Add to Home Screen”. Then tap Add. The app will open from your Home Screen.";
-  } else if (/android/i.test(navigator.userAgent)) {
-    $("installHelp").textContent =
-      "On Android: use Chrome, then choose “Install app” or “Add to Home screen” from the browser menu (⋮).";
-  } else {
-    $("installHelp").textContent =
-      "Open your browser menu and choose “Install app” or “Add to Home screen” if available.";
+    $("installHeading").textContent = "Add PKKMCAS Results to your Home Screen";
+    $("installHelp").textContent = isSafari
+      ? "1. Tap the Share icon (the square with an upward arrow) in Safari.\n\n2. Scroll the Share menu and tap “Add to Home Screen”.\n\n3. Tap “Add” at the top.\n\nPKKMCAS Arts Results will appear as an app icon on your Home Screen."
+      : "Open this same website in Safari. Then tap Share → Add to Home Screen → Add. Apple requires this confirmation; a website cannot install itself automatically.";
+    return;
   }
+
+  if (isAndroid) {
+    $("installHelp").textContent = "This browser has not made its install prompt available yet. Open this website in Google Chrome, tap the three-dot menu (⋮), choose “Install app” or “Add to Home screen”, then confirm. Wait a few seconds and tap Install again if you have just opened the website.";
+    return;
+  }
+
+  $("installHelp").textContent = "Open this website in a supported browser and choose “Install app” or “Add to Home Screen” from its menu.";
 };
 
 /* Show welcome popup on every fresh page load */

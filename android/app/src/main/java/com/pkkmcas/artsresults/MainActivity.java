@@ -5,6 +5,7 @@ import android.os.Bundle;
 import android.webkit.WebChromeClient;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.webkit.JavascriptInterface;
 import android.webkit.WebSettings;
 import android.view.View;
 import android.graphics.Color;
@@ -33,12 +34,21 @@ public class MainActivity extends Activity {
         settings.setSupportMultipleWindows(false);
         settings.setMediaPlaybackRequiresUserGesture(true);
 
+        webView.addJavascriptInterface(new NativeAppBridge(), "PKKMCASApp");
         webView.setWebViewClient(new WebViewClient());
         webView.setWebChromeClient(new WebChromeClient());
         if (savedInstanceState == null) {
             webView.loadUrl(WEBSITE_URL);
         } else {
             webView.restoreState(savedInstanceState);
+        }
+    }
+
+    // Lets the website recognise that it is already running inside the installed APK.
+    private final class NativeAppBridge {
+        @JavascriptInterface
+        public boolean isInstalled() {
+            return true;
         }
     }
 

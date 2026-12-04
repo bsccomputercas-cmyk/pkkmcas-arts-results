@@ -195,9 +195,14 @@ function renderItems() {
     btn.addEventListener("click", () => {
       const id = btn.dataset.imageId;
       authorized(() => {
+        const item = data.find(x => x.id === id);
+        if (!item) return;
         imageUploadTargetId = id;
         $("itemImage").value = "";
-        $("itemImage").click();
+        $("imageUploadHelp").textContent = "Choose an image for “" + item.name + "”. It will be compressed to 2 MB or less and shared with all visitors.";
+        $("managePanel").style.display = "block";
+        $("formTitle").textContent = "Upload image for " + item.name;
+        $("managePanel").scrollIntoView({ behavior: "smooth", block: "center" });
       });
     });
   });
@@ -415,7 +420,14 @@ $("itemImage").addEventListener("change", async () => {
   if (!file || !targetId) return;
 
   const item = data.find(x => x.id === targetId);
-  if (item) await saveItemImage(item, file);
+  if (item) {
+    await saveItemImage(item, file);
+    if (item.imageUrl) {
+      $("managePanel").style.display = "none";
+      $("formTitle").textContent = "Add an Arts Item";
+      $("imageUploadHelp").textContent = "Choose a JPG, PNG or WebP image. Larger images are compressed automatically before upload.";
+    }
+  }
 });
 
 /* Welcome popup followed by the app-install popup */
@@ -535,6 +547,9 @@ $("topEdit").onclick = () => authorized(() => {
   $("managePanel").style.display = "block";
   $("itemName").value = "";
   $("itemImage").value = "";
+  imageUploadTargetId = null;
+  $("imageUploadHelp").textContent = "Choose a JPG, PNG or WebP image. Larger images are compressed automatically before upload.";
+  $("formTitle").textContent = "Add an Arts Item";
   editingItemId = null;
 
   $("formTitle").textContent = "Add an Arts Item";
@@ -589,6 +604,9 @@ $("saveItem").onclick = async () => {
 /* Cancel item management */
 $("cancelManage").onclick = () => {
   $("managePanel").style.display = "none";
+  imageUploadTargetId = null;
+  $("formTitle").textContent = "Add an Arts Item";
+  $("imageUploadHelp").textContent = "Choose a JPG, PNG or WebP image. Larger images are compressed automatically before upload.";
 };
 
 /* Back to all arts items */

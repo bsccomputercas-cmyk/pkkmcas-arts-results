@@ -11,7 +11,7 @@ const $ = id => document.getElementById(id);
 async function persist() {
   if (!authToken) {
     alert("Please unlock admin access again.");
-    return;
+    return false;
   }
 
   try {
@@ -35,9 +35,11 @@ async function persist() {
     if (!response.ok) throw new Error("Save failed");
 
     renderScoreboard();
+    return true;
 
   } catch (error) {
-    alert("Could not save to the shared database. Check your internet connection and try again.");
+    alert("Could not save to the shared database. Your changes were not confirmed. Check your connection and try again.");
+    return false;
   }
 }
 
@@ -143,15 +145,33 @@ function renderItems() {
         <h3>${esc(item.name)}</h3>
       </button>
 
-      <button class="delete-item" data-delete-id="${esc(item.id)}">
-        🗑 Delete item
-      </button>
+      <div class="item-actions">
+        <button class="secondary" data-edit-id="${esc(item.id)}">✎ Edit name</button>
+        <button class="delete-item" data-delete-id="${esc(item.id)}">🗑 Delete item</button>
+      </div>
     </div>
   `).join("");
 
   grid.querySelectorAll("[data-open-id]").forEach(btn => {
     btn.addEventListener("click", () => {
       openItem(btn.dataset.openId, true);
+    });
+  });
+
+  grid.querySelectorAll("[data-edit-id]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const id = btn.dataset.editId;
+      authorized(() => {
+        const item = data.find(x => x.id === id);
+        if (!item) return;
+        editingItemId = id;
+        $("itemName").value = item.name;
+        $("formTitle").textContent = "Edit Arts Item";
+        $("saveItem").textContent = "Save name";
+        $("managePanel").style.display = "block";
+        $("managePanel").scrollIntoView({ behavior: "smooth" });
+        $("itemName").focus();
+      });
     });
   });
 
@@ -381,7 +401,7 @@ $("topEdit").onclick = () => authorized(() => {
 });
 
 /* Add arts item */
-$("saveItem").onclick = () => {
+$("saveItem").onclick = async () => {
   const name = $("itemName").value.trim();
 
   if (!name) {
@@ -404,15 +424,25 @@ $("saveItem").onclick = () => {
     });
   }
 
-  persist();
+  const saved = await persist();
+  if (!saved) {
+    await refreshSharedData();
+    return;
+  }
 
   $("managePanel").style.display = "none";
+  editingItemId = null;
+  $("formTitle").textContent = "Add an Arts Item";
+  $("saveItem").textContent = "Add item";
   renderItems();
 };
 
 /* Cancel item management */
 $("cancelManage").onclick = () => {
   $("managePanel").style.display = "none";
+  editingItemId = null;
+  $("formTitle").textContent = "Add an Arts Item";
+  $("saveItem").textContent = "Add item";
 };
 
 /* Back to all arts items */
@@ -438,7 +468,7 @@ $("editResults").onclick = () => authorized(() => {
 });
 
 /* Save winners and points */
-$("saveResults").onclick = () => {
+$("saveResults").onclick = async () => {
   const item = data.find(x => x.id === selectedId);
   if (!item) return;
 
@@ -456,7 +486,12 @@ $("saveResults").onclick = () => {
     }
   });
 
-  persist();
+  const saved = await persist();
+  if (!saved) {
+    await refreshSharedData();
+    openItem(selectedId, false);
+    return;
+  }
 
   /* Refresh results without reopening popup */
   openItem(selectedId, false);

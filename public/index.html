@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -14,11 +13,13 @@
   <h1>PKKMCAS COLLEGE</h1>
   <p class="subtitle">Arts Festival Results</p>
 </header>
+
 <main class="wrap">
   <section class="panel" id="scoreboard" style="display:block">
     <h2>🏆 Team Scoreboard</h2>
     <div class="podiums" id="teamScores"></div>
   </section>
+
   <div class="toolbar">
     <button class="secondary" id="topEdit">🔒 Edit / Manage</button>
   </div>
@@ -26,7 +27,10 @@
   <section class="panel" id="managePanel">
     <h2 id="formTitle">Add an Arts Item</h2>
     <div class="formgrid">
-      <div style="grid-column:1/-1"><label for="itemName">Arts item name</label><input id="itemName" placeholder="Enter item name (e.g. Mohiniyattam)"></div>
+      <div style="grid-column:1/-1">
+        <label for="itemName">Arts item name</label>
+        <input id="itemName" placeholder="Enter item name (e.g. Mohiniyattam)">
+      </div>
     </div>
     <div class="actions">
       <button class="primary" id="saveItem">Add item</button>
@@ -46,6 +50,7 @@
         <button class="secondary" id="backHome">← All items</button>
       </div>
     </div>
+
     <div class="panel" id="resultForm">
       <h2>Edit winners</h2>
       <div class="formgrid">
@@ -62,6 +67,7 @@
           <label for="firstScore">Points</label>
           <input id="firstScore" type="number" min="0" step="1" value="5">
         </div>
+
         <div class="winner-edit">
           <label for="second">🥈 Second place — winner</label>
           <input id="second" placeholder="Winner name">
@@ -75,6 +81,7 @@
           <label for="secondScore">Points</label>
           <input id="secondScore" type="number" min="0" step="1" value="3">
         </div>
+
         <div class="winner-edit">
           <label for="third">🥉 Third place — winner</label>
           <input id="third" placeholder="Winner name">
@@ -89,17 +96,32 @@
           <input id="thirdScore" type="number" min="0" step="1" value="1">
         </div>
       </div>
+
       <div class="actions">
         <button class="primary" id="saveResults">Save results</button>
         <button class="secondary" id="cancelResults">Cancel</button>
       </div>
     </div>
+
     <div class="podiums" id="podiums"></div>
   </section>
+
   <p class="note">Official Arts Festival Results • PKKMCAS College</p>
 </main>
 
-<!-- First-place congratulations popup -->
+<!-- Welcome popup -->
+<div class="welcome-overlay" id="welcomeOverlay" aria-modal="true" role="dialog" aria-labelledby="welcomeHeading">
+  <div class="welcome-box">
+    <div class="welcome-icon">🎉</div>
+    <p class="welcome-kicker">WELCOME TO</p>
+    <h2 id="welcomeHeading">PKKMCAS COLLEGE</h2>
+    <p class="welcome-message">Arts Festival Results</p>
+    <p class="welcome-submessage">Celebrate the talent, creativity and achievements of our students!</p>
+    <button class="primary" id="welcomeContinue" type="button">Explore Results</button>
+  </div>
+</div>
+
+<!-- Congratulations popup -->
 <div class="congrats-overlay" id="congratsOverlay" aria-modal="true" role="dialog" aria-labelledby="congratsHeading">
   <div class="congrats-box">
     <button class="congrats-close" id="congratsClose" type="button" aria-label="Close">×</button>
@@ -133,4 +155,3 @@
 <script src="/script.js"></script>
 </body>
 </html>
-

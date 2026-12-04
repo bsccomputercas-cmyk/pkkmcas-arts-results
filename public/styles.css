@@ -623,3 +623,14 @@ body::before {
   font-size: clamp(44px, 9vw, 72px);
   margin-top: 20px;
 }
+
+
+/* Art-festival artwork is confined to the college and festival heading. */
+header {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background:
+    linear-gradient(135deg, rgba(8, 15, 29, .82), rgba(17, 29, 48, .72)),
+    url("/arts-background.webp") center 42% / cover no-repeat;
+}

@@ -327,9 +327,9 @@ $("uninstallAppButton").onclick = () => {
     (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 
   if (isAppleMobile) {
-    alert("To remove PKKMCAS Arts Results on iPhone or iPad:\\n\\n1. Return to your Home Screen.\\n2. Touch and hold the PKKMCAS Arts Results icon.\\n3. Tap Remove App (or Delete Bookmark, depending on iOS version).\\n4. Confirm Delete App / Delete.\\n\\nThis removes the installed Home Screen app. Your college results remain saved online.");
+    alert("To remove PKKMCAS Arts Results on iPhone or iPad:\n\n1. Return to your Home Screen.\n2. Touch and hold the PKKMCAS Arts Results icon.\n3. Tap Remove App (or Delete Bookmark, depending on iOS version).\n4. Confirm Delete App / Delete.\n\nThis removes the installed Home Screen app. Your college results remain saved online.");
   } else if (/android/i.test(navigator.userAgent)) {
-    alert("To uninstall PKKMCAS Arts Results on Android:\\n\\n1. Return to your Home Screen or app list.\\n2. Touch and hold the PKKMCAS Arts Results icon.\\n3. Tap App info, then Uninstall.\\n4. Confirm Uninstall.\\n\\nYou can also open Settings > Apps > PKKMCAS Arts Results > Uninstall. Your college results remain saved online.");
+    alert("To uninstall PKKMCAS Arts Results on Android:\n\n1. Return to your Home Screen or app list.\n2. Touch and hold the PKKMCAS Arts Results icon.\n3. Tap App info, then Uninstall.\n4. Confirm Uninstall.\n\nYou can also open Settings > Apps > PKKMCAS Arts Results > Uninstall. Your college results remain saved online.");
   } else {
     alert("To remove this installed web app, open the browser's app menu and choose Uninstall / Remove app. Your college results remain saved online.");
   }

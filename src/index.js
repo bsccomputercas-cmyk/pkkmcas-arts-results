@@ -73,12 +73,12 @@ export default {
       await env.DB.prepare(`INSERT INTO admin_login_attempts (ip_hash, window_start, attempts)
         VALUES (?, unixepoch(), 1)
         ON CONFLICT(ip_hash) DO UPDATE SET
-          attempts = CASE WHEN window_start < unixepoch() - 900 THEN 1 ELSE attempts + 1 END,
-          window_start = CASE WHEN window_start < unixepoch() - 900 THEN unixepoch() ELSE window_start END
+          attempts = CASE WHEN window_start < unixepoch() - 60 THEN 1 ELSE attempts + 1 END,
+          window_start = CASE WHEN window_start < unixepoch() - 60 THEN unixepoch() ELSE window_start END
       `).bind(key).run();
       const attempt = await env.DB.prepare("SELECT attempts, window_start FROM admin_login_attempts WHERE ip_hash = ?").bind(key).first();
       if (attempt && attempt.attempts > 5) {
-        const retryAfter = Math.max(1, 900 - (Math.floor(Date.now() / 1000) - attempt.window_start));
+        const retryAfter = Math.max(1, 60 - (Math.floor(Date.now() / 1000) - attempt.window_start));
         return json({ error: "Too many attempts. Try again later." }, 429, { "Retry-After": String(retryAfter) });
       }
       if (body.password !== env.ADMIN_PASSWORD) return json({ error: "Invalid password" }, 401);

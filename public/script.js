@@ -257,6 +257,16 @@ $("congratsClose").onclick = closeCongrats;
 /* Welcome popup followed by the app-install popup */
 let deferredInstallPrompt = null;
 
+function isNativeAndroidApp() {
+  try {
+    return !!(window.PKKMCASApp &&
+      typeof window.PKKMCASApp.isInstalled === "function" &&
+      window.PKKMCASApp.isInstalled());
+  } catch (error) {
+    return false;
+  }
+}
+
 function appIsInstalled() {
   // The native Android APK exposes this bridge so its WebView is recognised
   // as an already-installed app and never shows the PWA install prompt.
@@ -293,6 +303,19 @@ function closeWelcome() {
 }
 
 $("welcomeContinue").onclick = closeWelcome;
+
+// Show the uninstall control only in the native Android APK, never on the website/PWA.
+if (isNativeAndroidApp()) {
+  $("appSettings").style.display = "block";
+}
+
+$("uninstallAppButton").onclick = () => {
+  if (!isNativeAndroidApp() ||
+      typeof window.PKKMCASApp.uninstallApp !== "function") return;
+  if (confirm("Uninstall PKKMCAS Arts Results from this phone? Android will ask you to confirm.")) {
+    window.PKKMCASApp.uninstallApp();
+  }
+};
 
 $("cancelInstallButton").onclick = () => {
   $("installOverlay").style.display = "none";

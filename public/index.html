@@ -6,10 +6,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#101827">
 <title>PKKMCAS College | Arts Results</title>
-
 <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
+
 <header>
   <div class="eyebrow">College Arts Festival</div>
   <h1>PKKMCAS COLLEGE</h1>
@@ -17,6 +17,7 @@
 </header>
 
 <main class="wrap">
+
   <section class="panel" id="scoreboard" style="display:block">
     <h2>🏆 Team Scoreboard</h2>
     <div class="podiums" id="teamScores"></div>
@@ -41,6 +42,7 @@
   </section>
 
   <section id="home">
+    <!-- Arts item search -->
     <div class="search-box">
       <input
         type="search"
@@ -64,10 +66,13 @@
 
     <div class="panel" id="resultForm">
       <h2>Edit winners</h2>
+
       <div class="formgrid">
+
         <div class="winner-edit">
           <label for="first">🥇 First place — winner</label>
           <input id="first" placeholder="Winner name">
+
           <label for="firstGroup">Team / year</label>
           <select id="firstGroup">
             <option value="">Choose group</option>
@@ -75,6 +80,7 @@
             <option value="2">2nd Team (Second Year)</option>
             <option value="3">3rd Team (Third Year)</option>
           </select>
+
           <label for="firstScore">Points</label>
           <input id="firstScore" type="number" min="0" step="1" value="5">
         </div>
@@ -82,6 +88,7 @@
         <div class="winner-edit">
           <label for="second">🥈 Second place — winner</label>
           <input id="second" placeholder="Winner name">
+
           <label for="secondGroup">Team / year</label>
           <select id="secondGroup">
             <option value="">Choose group</option>
@@ -89,6 +96,7 @@
             <option value="2">2nd Team (Second Year)</option>
             <option value="3">3rd Team (Third Year)</option>
           </select>
+
           <label for="secondScore">Points</label>
           <input id="secondScore" type="number" min="0" step="1" value="3">
         </div>
@@ -96,6 +104,7 @@
         <div class="winner-edit">
           <label for="third">🥉 Third place — winner</label>
           <input id="third" placeholder="Winner name">
+
           <label for="thirdGroup">Team / year</label>
           <select id="thirdGroup">
             <option value="">Choose group</option>
@@ -103,9 +112,11 @@
             <option value="2">2nd Team (Second Year)</option>
             <option value="3">3rd Team (Third Year)</option>
           </select>
+
           <label for="thirdScore">Points</label>
           <input id="thirdScore" type="number" min="0" step="1" value="1">
         </div>
+
       </div>
 
       <div class="actions">
@@ -120,26 +131,51 @@
   <p class="note">Official Arts Festival Results • PKKMCAS College</p>
 </main>
 
-<div class="congrats-overlay" id="congratsOverlay" aria-modal="true" role="dialog" aria-labelledby="congratsHeading">
+<!-- Welcome popup -->
+<div class="welcome-overlay" id="welcomeOverlay" aria-modal="true" role="dialog">
+  <div class="welcome-box">
+    <div class="welcome-trophy">🏆</div>
+    <div class="eyebrow">College Arts Festival</div>
+    <h2>Welcome!</h2>
+    <h3>PKKMCAS COLLEGE</h3>
+    <p>Official Arts Festival Results</p>
+    <p class="welcome-credit">Created by Jubithlal</p>
+    <button class="primary" id="welcomeContinue">Continue</button>
+  </div>
+</div>
+
+<!-- Congratulations popup -->
+<div class="congrats-overlay" id="congratsOverlay"
+     aria-modal="true" role="dialog"
+     aria-labelledby="congratsHeading">
   <div class="congrats-box">
-    <button class="congrats-close" id="congratsClose" type="button" aria-label="Close">×</button>
+    <button class="congrats-close" id="congratsClose"
+            type="button" aria-label="Close">×</button>
     <div class="congrats-trophy">🏆</div>
     <h2 id="congratsHeading">Congratulations!</h2>
     <p>FIRST PLACE WINNER</p>
     <h3 id="congratsWinner"></h3>
     <p id="congratsTeam"></p>
     <p id="congratsPoints"></p>
-    <button class="primary" id="congratsContinue" type="button">Continue</button>
+    <button class="primary" id="congratsContinue" type="button">
+      Continue
+    </button>
   </div>
 </div>
 
+<!-- Admin password popup -->
 <div class="modalback" id="passwordModal">
   <div class="modal">
     <h2>Admin access</h2>
-    <p style="color:var(--muted)">Enter the password to add, delete, or edit arts items and results.</p>
+    <p style="color:var(--muted)">
+      Enter the password to add, delete, or edit arts items and results.
+    </p>
+
     <label for="password">Password</label>
     <input id="password" type="password" placeholder="Enter password">
+
     <div class="error" id="passwordError"></div>
+
     <div class="actions">
       <button class="primary" id="unlock">Unlock</button>
       <button class="secondary" id="closeModal">Cancel</button>

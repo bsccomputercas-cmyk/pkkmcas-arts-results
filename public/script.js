@@ -202,6 +202,9 @@ function renderItems() {
         $("imageUploadHelp").textContent = "Choose an image for “" + item.name + "”. It will be compressed to 2 MB or less and shared with all visitors.";
         $("managePanel").style.display = "block";
         $("formTitle").textContent = "Upload image for " + item.name;
+        $("itemName").parentElement.style.display = "none";
+        $("saveItem").style.display = "none";
+        $("cancelManage").textContent = "Close";
         $("managePanel").scrollIntoView({ behavior: "smooth", block: "center" });
       });
     });
@@ -399,7 +402,7 @@ async function saveItemImage(item, file) {
       item.imageKey = oldKey || "";
       if (!oldKey) delete item.imageKey;
       deleteStoredImage(item.id, result.key);
-      return;
+      return false;
     }
 
     if (oldKey && oldKey !== result.key) {
@@ -408,8 +411,10 @@ async function saveItemImage(item, file) {
 
     renderItems();
     if (selectedId === item.id) openItem(item.id, false);
+    return true;
   } catch (error) {
     alert(error.message || "Could not upload the image. Please try again.");
+    return false;
   }
 }
 
@@ -421,10 +426,13 @@ $("itemImage").addEventListener("change", async () => {
 
   const item = data.find(x => x.id === targetId);
   if (item) {
-    await saveItemImage(item, file);
-    if (item.imageUrl) {
+    const uploaded = await saveItemImage(item, file);
+    if (uploaded) {
       $("managePanel").style.display = "none";
       $("formTitle").textContent = "Add an Arts Item";
+      $("itemName").parentElement.style.display = "";
+      $("saveItem").style.display = "";
+      $("cancelManage").textContent = "Cancel";
       $("imageUploadHelp").textContent = "Choose a JPG, PNG or WebP image. Larger images are compressed automatically before upload.";
     }
   }
@@ -550,6 +558,9 @@ $("topEdit").onclick = () => authorized(() => {
   imageUploadTargetId = null;
   $("imageUploadHelp").textContent = "Choose a JPG, PNG or WebP image. Larger images are compressed automatically before upload.";
   $("formTitle").textContent = "Add an Arts Item";
+  $("itemName").parentElement.style.display = "";
+  $("saveItem").style.display = "";
+  $("cancelManage").textContent = "Cancel";
   editingItemId = null;
 
   $("formTitle").textContent = "Add an Arts Item";
@@ -606,6 +617,9 @@ $("cancelManage").onclick = () => {
   $("managePanel").style.display = "none";
   imageUploadTargetId = null;
   $("formTitle").textContent = "Add an Arts Item";
+  $("itemName").parentElement.style.display = "";
+  $("saveItem").style.display = "";
+  $("cancelManage").textContent = "Cancel";
   $("imageUploadHelp").textContent = "Choose a JPG, PNG or WebP image. Larger images are compressed automatically before upload.";
 };
 

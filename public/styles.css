@@ -1,3 +1,4 @@
+
 :root{
   --bg:#0b1220;
   --panel:#121d30;
@@ -8,9 +9,7 @@
   --line:#2a3850
 }
 
-*{
-  box-sizing:border-box
-}
+*{box-sizing:border-box}
 
 body{
   margin:0;
@@ -298,17 +297,9 @@ input,select{
 }
 
 @media(max-width:560px){
-  .podiums{
-    grid-template-columns:1fr
-  }
-
-  .place{
-    min-height:110px
-  }
-
-  .wrap{
-    padding-top:16px
-  }
+  .podiums{grid-template-columns:1fr}
+  .place{min-height:110px}
+  .wrap{padding-top:16px}
 }
 
 .creator-credit{
@@ -317,132 +308,63 @@ input,select{
   color:#8290a4;
   opacity:.75;
   padding:12px 10px 18px;
-  letter-spacing:.4px;
+  letter-spacing:.4px
 }
 
-/* Welcome animation */
-.welcome-screen{
-  position:fixed;
-  inset:0;
-  z-index:1000;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  text-align:center;
-  background:#0b1220;
-  animation:welcomeFadeIn .8s ease
-}
-
-.welcome-content{
-  padding:25px;
-  animation:welcomeZoom 1s ease
-}
-
-.welcome-content h1{
-  color:var(--gold);
-  letter-spacing:2px
-}
-
-.welcome-content p{
-  color:var(--text);
-  font-size:18px
-}
-
-.welcome-content span{
-  color:var(--muted);
-  font-size:12px
-}
-
-.welcome-trophy{
-  font-size:65px;
-  animation:trophyBounce 1.2s infinite alternate
-}
-
-.welcome-hide{
-  animation:welcomeFadeOut .9s forwards
-}
-
-@keyframes welcomeFadeIn{
-  from{opacity:0}
-  to{opacity:1}
-}
-
-@keyframes welcomeFadeOut{
-  to{
-    opacity:0;
-    visibility:hidden
-  }
-}
-
-@keyframes welcomeZoom{
-  from{
-    opacity:0;
-    transform:scale(.7)
-  }
-  to{
-    opacity:1;
-    transform:scale(1)
-  }
-}
-
-@keyframes trophyBounce{
-  to{
-    transform:translateY(-12px) rotate(5deg)
-  }
-}
-
-/* Arts item card animation */
-.item-card{
-  animation:cardAppear .65s ease both
-}
-
-.item-card:nth-child(2){animation-delay:.08s}
-.item-card:nth-child(3){animation-delay:.16s}
-.item-card:nth-child(4){animation-delay:.24s}
-.item-card:nth-child(5){animation-delay:.32s}
-.item-card:nth-child(6){animation-delay:.40s}
-
-@keyframes cardAppear{
-  from{
-    opacity:0;
-    transform:translateY(22px) scale(.96)
-  }
-  to{
-    opacity:1;
-    transform:translateY(0) scale(1)
-  }
-}
-
-/* Winner celebration popup */
-.celebration-backdrop{
+/* First-place congratulations popup */
+.congrats-overlay{
   display:none;
   position:fixed;
   inset:0;
-  z-index:1001;
-  background:#000d;
+  z-index:10000;
+  background:rgba(0,0,0,.82);
   align-items:center;
   justify-content:center;
-  padding:18px;
-  overflow:hidden
+  padding:20px
 }
 
-.celebration-box{
+.congrats-box{
   position:relative;
-  z-index:2;
-  width:min(420px,100%);
-  padding:30px 22px;
+  width:min(500px,100%);
+  padding:38px 24px;
   text-align:center;
-  background:var(--panel);
+  background:linear-gradient(145deg,#243653,#121d30);
   border:2px solid var(--gold);
-  border-radius:20px;
-  box-shadow:0 0 35px #f4c66a44;
-  animation:celebrationPop .55s cubic-bezier(.2,1.5,.5,1)
+  border-radius:24px;
+  box-shadow:0 0 45px rgba(244,198,106,.25);
+  animation:congratsPop .45s ease-out
 }
 
-@keyframes celebrationPop{
+.congrats-box h2{
+  color:var(--gold);
+  font-size:34px;
+  margin:14px 0
+}
+
+.congrats-box h3{
+  font-size:27px;
+  margin:20px 0;
+  overflow-wrap:anywhere
+}
+
+.congrats-trophy{
+  font-size:42px
+}
+
+.congrats-close{
+  position:absolute;
+  top:12px;
+  right:12px;
+  font-size:24px;
+  background:#fff;
+  color:#111;
+  padding:4px 12px
+}
+
+@keyframes congratsPop{
   from{
     opacity:0;
-    transform:scale(.5)
+    transform:scale(.75)
   }
   to{
     opacity:1;
@@ -450,59 +372,7 @@ input,select{
   }
 }
 
-.celebration-close{
-  position:absolute;
-  top:10px;
-  right:10px;
-  padding:7px 11px;
-  color:white;
-  background:var(--panel2)
-}
-
-.celebration-trophy{
-  font-size:65px;
-  animation:trophyBounce 1s infinite alternate
-}
-
-.celebration-box h2{
-  color:var(--gold);
-  margin-bottom:8px
-}
-
-.celebration-subtitle{
-  color:var(--muted);
-  font-size:12px;
-  letter-spacing:3px
-}
-
-.celebration-box h3{
-  color:white;
-  font-size:25px;
-  overflow-wrap:anywhere
-}
-
-#celebrationTeam,
-#celebrationPoints{
-  color:var(--gold);
-  font-weight:bold
-}
-
-#celebrationConfetti{
-  position:absolute;
-  inset:0;
-  overflow:hidden;
-  pointer-events:none
-}
-
-#celebrationConfetti span{
-  position:absolute;
-  top:-40px;
-  font-size:23px;
-  animation:confettiFall 3.5s linear infinite
-}
-
-@keyframes confettiFall{
-  to{
-    transform:translateY(110vh) rotate(720deg)
-  }
+@media(max-width:560px){
+  .congrats-box{padding:34px 18px}
+  .congrats-box h2{font-size:28px}
 }

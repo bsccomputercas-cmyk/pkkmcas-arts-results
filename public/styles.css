@@ -533,10 +533,15 @@ body::before {
   z-index: -1;
   pointer-events: none;
   background: linear-gradient(
-    135deg,
-    #21132F 0%,
-    #542B55 50%,
-    #A65E68 100%
+    160deg,
+    #000000 0%,
+    #4A0028 20%,
+    #8B003A 35%,
+    #B00050 45%,
+    #D4145A 55%,
+    #E32636 70%,
+    #FF4500 85%,
+    #FF6A00 100%
   );
   opacity: 1;
 }

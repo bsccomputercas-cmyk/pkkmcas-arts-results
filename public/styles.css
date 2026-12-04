@@ -1,3 +1,4 @@
+
 :root{--bg:#0b1220;--panel:#121d30;--panel2:#19263b;--gold:#f4c66a;--text:#f7f7f4;--muted:#aab5c5;--line:#2a3850}
 *{box-sizing:border-box}
 body{margin:0;background:radial-gradient(circle at 15% 0%,#24334c 0,transparent 35%),var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-serif;min-height:100vh}
@@ -57,7 +58,7 @@ input,select{width:100%;padding:12px;border-radius:9px;border:1px solid var(--li
   letter-spacing:.4px;
 }
 
-/* Original congratulations popup design */
+/* First-place congratulations popup */
 .congrats-overlay{
   display:none;
   position:fixed;
@@ -68,11 +69,6 @@ input,select{width:100%;padding:12px;border-radius:9px;border:1px solid var(--li
   justify-content:center;
   padding:20px;
 }
-
-.congrats-overlay.show{
-  display:flex;
-}
-
 .congrats-box{
   position:relative;
   width:min(500px,100%);
@@ -84,111 +80,34 @@ input,select{width:100%;padding:12px;border-radius:9px;border:1px solid var(--li
   box-shadow:0 0 45px rgba(244,198,106,.25);
   animation:congratsPop .45s ease-out;
 }
-
-.congrats-box h2{
-  color:var(--gold);
-  font-size:34px;
-  margin:14px 0;
-}
-
-.congrats-box h3{
-  font-size:27px;
-  margin:20px 0;
-  overflow-wrap:anywhere;
-}
-
+.congrats-box h2{color:var(--gold);font-size:34px;margin:14px 0}
+.congrats-box h3{font-size:27px;margin:20px 0;overflow-wrap:anywhere}
 .congrats-trophy{font-size:42px}
+.congrats-close{position:absolute;top:12px;right:12px;font-size:24px;background:#fff;color:#111;padding:4px 12px}
+@keyframes congratsPop{from{opacity:0;transform:scale(.75)}to{opacity:1;transform:scale(1)}}
+@media(max-width:560px){.congrats-box{padding:34px 18px}.congrats-box h2{font-size:28px}}
 
-.congrats-close{
-  position:absolute;
-  top:12px;
-  right:12px;
-  font-size:24px;
-  background:#fff;
-  color:#111;
-  padding:4px 12px;
+/* Arts item search */
+.search-box{
+  margin-bottom:18px;
 }
-
-@keyframes congratsPop{
-  from{opacity:0;transform:scale(.75)}
-  to{opacity:1;transform:scale(1)}
-}
-
-@media(max-width:560px){
-  .congrats-box{padding:34px 18px}
-  .congrats-box h2{font-size:28px}
-}
-
-/* Welcome popup */
-.welcome-overlay{
-  display:none;
-  position:fixed;
-  inset:0;
-  z-index:10001;
-  background:rgba(0,0,0,.86);
-  align-items:center;
-  justify-content:center;
-  padding:20px;
-}
-
-.welcome-overlay.show{
-  display:flex;
-}
-
-.welcome-box{
-  width:min(500px,100%);
-  padding:35px 24px;
-  text-align:center;
+.search-box input{
+  width:100%;
+  padding:14px 16px;
+  border-radius:12px;
+  border:1px solid var(--line);
+  background:var(--panel);
   color:var(--text);
-  background:linear-gradient(145deg,#243653,#121d30);
-  border:2px solid var(--gold);
-  border-radius:22px;
-  box-shadow:0 0 40px rgba(244,198,106,.3);
-  animation:welcomePop .5s ease-out;
+  font-size:16px;
+  outline:none;
 }
-
-.welcome-icon{
-  font-size:50px;
-  margin-bottom:12px;
+.search-box input:focus{
+  border-color:var(--gold);
 }
-
-.welcome-kicker{
-  color:var(--gold);
-  letter-spacing:3px;
-  font-size:12px;
-  font-weight:bold;
-}
-
-.welcome-box h2{
-  color:var(--gold);
-  font-size:30px;
-  margin:12px 0;
-}
-
-.welcome-message{
-  font-size:21px;
-  font-weight:bold;
-}
-
-.welcome-submessage{
+.search-box input::placeholder{
   color:var(--muted);
-  line-height:1.6;
 }
 
-.welcome-creator{
-  color:var(--gold);
-  font-weight:bold;
-  margin:20px 0;
-}
-
-@keyframes welcomePop{
-  from{opacity:0;transform:translateY(20px) scale(.85)}
-  to{opacity:1;transform:translateY(0) scale(1)}
-}
-
-@media(max-width:560px){
-  .welcome-box{padding:32px 18px}
-}
 
 @media(prefers-reduced-motion:reduce){
   .welcome-box,.congrats-box{animation:none!important}

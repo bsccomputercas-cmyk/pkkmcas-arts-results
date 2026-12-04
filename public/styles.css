@@ -536,7 +536,7 @@ body::before {
   background-repeat: no-repeat;
   background-position: center center;
   background-size: cover;
-  opacity: .14;
+  opacity: .28;
   animation: artsBackdropDrift 34s ease-in-out infinite alternate;
   will-change: background-position, transform;
 }
@@ -548,7 +548,7 @@ body::before {
   body::before {
     background-position: center center;
     background-size: cover;
-    opacity: .12;
+    opacity: .24;
     animation-duration: 42s;
   }
 }
